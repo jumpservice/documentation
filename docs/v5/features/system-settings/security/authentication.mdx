@@ -38,7 +38,7 @@ each enabled method.
 | OIDC       | OpenID Connect single sign-on. Supports Keycloak or a manually defined OpenID provider.                                              | Enterprise |
 | SAML2      | SAML 2.0 service provider integration with an external identity provider.                                                            | Enterprise |
 | OAuth2     | Generic OAuth 2.0 authorization-code flow with configurable endpoints.                                                               | Enterprise |
-| RADIUS     | RADIUS authentication, optionally as an MFA backend.                                                                                 | Enterprise |
+| RADIUS     | RADIUS authentication, optionally as an MFA backend, with RADIUS Push for web sign-in.                                               | Enterprise |
 | Passkey    | FIDO2 passwordless authentication with biometrics, PIN, or a security key.                                                           | Community  |
 | WeCom      | WeCom QR-code sign-in and identity binding.                                                                                          | Enterprise |
 | DingTalk   | DingTalk QR-code sign-in and identity binding.                                                                                       | Enterprise |
@@ -58,6 +58,43 @@ enabled automatically for every user and cannot be disabled.
 
 The system-wide MFA policy is configured in
 [Security](/features/system-settings/security/security).
+
+### RADIUS Push for web sign-in
+
+<VersionBadge version="5.3.0" kind="new" />
+
+Enterprise Edition can use a RADIUS push provider as an MFA method for browser
+sign-in. When a user with RADIUS Push enabled signs in, JumpServer sends a RADIUS
+Push request and waits for the provider to deliver the approval prompt to the
+user's registered device or authenticator.
+
+Configure RADIUS Push in two places:
+
+1. Open **System Settings > Authentication > Integration**, select **RADIUS**,
+   and configure the server host, port, and shared secret.
+2. In the **RADIUS** tab, select **Enable RADIUS Push**. Set **Push trigger** to
+   the value your RADIUS provider expects to trigger a push notification, or
+   leave it blank to send an empty password. Set **Push timeout** to a value from
+   5 to 120 seconds.
+3. Under **System Settings > Security > Security**, allow **RADIUS Push** as an
+   MFA method, then have each user select it as their active MFA method under
+   their profile's MFA settings.
+
+RADIUS Push is available for web sign-in only. It does not provide an SSH or
+RDP MFA prompt. Keep **Use RADIUS one-time passwords** disabled if you only need
+push approval.
+
+### LDAP TLS certificates
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+The **AD/LDAP** tab supports three transports: **Unencrypted**, **LDAPS**, and
+**STARTTLS**. Prefer LDAPS (usually port 636) or STARTTLS (usually port 389).
+Upload a CA certificate for the directory server, and optionally a client
+certificate and private key for mutual TLS. Certificates and keys are validated
+strictly when uploaded and saved; invalid or expired material is rejected.
+Plaintext is available for legacy directories but leaves bind credentials
+unencrypted.
 
 ## Enable an authentication method
 
@@ -111,18 +148,20 @@ Each method tab follows the same shape, with protocol-specific fields:
 - **OAuth2** requires the authorization, token, userinfo, and logout endpoints,
   plus scopes and a client authentication method.
 - **RADIUS** requires host, port, and shared secret. Enable the RADIUS OTP option
-  to use it as an MFA backend.
+  to use it as an MFA backend, or **Enable RADIUS Push** for web sign-in push
+  approval.
 - **Passkey** requires HTTPS access and a valid domain list for the relying
   party.
 
 ## Version history
 
-| Version | Change |
-| --- | --- |
-| v5.1.0 | MFA user settings follow the system configuration, and system-wide MFA enforcement cannot be disabled. |
-| v5.1.0 | OAuth2 login added user group synchronization, user group attribute mapping, and certificate verification modes. |
-| v5.1.0 | SAML2 remote metadata added configurable certificate verification modes. |
-| v5.1.0 | LDAP added user group mapping through `distinguishedName`. |
+| Version | Change                                                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| v5.3.0  | Added RADIUS Push MFA for web sign-in, LDAPS/StartTLS transports with strict CA and client-certificate validation for AD/LDAP, and stricter SAML2/OIDC TLS verification. |
+| v5.1.0  | MFA user settings follow the system configuration, and system-wide MFA enforcement cannot be disabled.                                                                   |
+| v5.1.0  | OAuth2 login added user group synchronization, user group attribute mapping, and certificate verification modes.                                                         |
+| v5.1.0  | SAML2 remote metadata added configurable certificate verification modes.                                                                                                 |
+| v5.1.0  | LDAP added user group mapping through `distinguishedName`.                                                                                                               |
 
 ## Related topics
 

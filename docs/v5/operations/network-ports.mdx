@@ -13,34 +13,43 @@ commands.
 
 ## Port reference
 
-| Port  | Protocol | Purpose               | Notes                                                                                                                                                                                                    |
-| ----- | -------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 22    | TCP      | SSH                   | Installation, upgrade, and host management                                                                                                                                                               |
-| 80    | TCP      | Web HTTP              | Browser access to the JumpServer frontend                                                                                                                                                                |
-| 443   | TCP      | Web HTTPS             | Browser access over TLS                                                                                                                                                                                  |
-| 5432  | TCP      | PostgreSQL            | Built-in or external database                                                                                                                                                                            |
-| 3306  | TCP      | MySQL / MariaDB       | When MySQL or MariaDB is used as the database                                                                                                                                                            |
-| 6379  | TCP      | Redis                 | Built-in or external cache                                                                                                                                                                               |
-| 3389  | TCP      | Razor RDP proxy       | Windows assets accessed through the JumpServer Client                                                                                                                                                    |
-| 3390  | TCP      | XRDP                  | Optional enterprise component, disabled by default                                                                                                                                                       |
-| 2222  | TCP      | SSH client            | Terminal tools such as Xshell, PuTTY, and MobaXterm                                                                                                                                                      |
-| 5001  | TCP      | KoKo web proxy        | Browser access to web assets                                                                                                                                                                             |
-| 5525  | TCP      | Magnus database proxy | The proxy port. Each database type is also reached on its own protocol port, such as 33060 for MySQL, 54320 for PostgreSQL, and 63790 for Redis; open the port that matches each database type you proxy |
-| 15900 | TCP      | Nec VNC proxy         | VNC sessions                                                                                                                                                                                             |
-| 9898  | TCP      | JDMC                  | Enterprise host management service, HTTPS                                                                                                                                                                |
+| Port  | Protocol | Purpose               | Notes                                                                                                                                                                                                                                                                       |
+| ----- | -------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22    | TCP      | SSH                   | Installation, upgrade, and host management                                                                                                                                                                                                                                  |
+| 80    | TCP      | Web HTTP              | Browser access to the JumpServer frontend                                                                                                                                                                                                                                   |
+| 443   | TCP      | Web HTTPS             | Browser access over TLS                                                                                                                                                                                                                                                     |
+| 5432  | TCP      | PostgreSQL            | Built-in or external database                                                                                                                                                                                                                                               |
+| 3306  | TCP      | MySQL / MariaDB       | When MySQL or MariaDB is used as the database                                                                                                                                                                                                                               |
+| 6379  | TCP      | Redis                 | Built-in or external cache                                                                                                                                                                                                                                                  |
+| 3389  | TCP      | Razor RDP proxy       | Windows assets accessed through the JumpServer Client                                                                                                                                                                                                                       |
+| 3390  | TCP      | XRDP                  | Optional enterprise component, disabled by default                                                                                                                                                                                                                          |
+| 2222  | TCP      | SSH client            | Terminal tools such as Xshell, PuTTY, and MobaXterm                                                                                                                                                                                                                         |
+| 5001  | TCP      | KoKo web proxy        | Browser access to web assets                                                                                                                                                                                                                                                |
+| 5525  | TCP      | Magnus database proxy | The proxy port. Each database type is also reached on its own protocol port, such as 33060 for MySQL, 54320 for PostgreSQL, and 63790 for Redis; open the port that matches each database type you proxy. Runs inside the Razor container from v5.3.0 (Enterprise Edition). |
+| 15900 | TCP      | Nec VNC proxy         | VNC sessions. Runs inside the Razor container from v5.3.0 (Enterprise Edition).                                                                                                                                                                                             |
+| 9898  | TCP      | JDMC                  | Enterprise host management service, HTTPS                                                                                                                                                                                                                                   |
 
 Supporting services use their own ports: MinIO on `9000` and `9001`, Elasticsearch
 on `9200` and `9300`, and HAProxy on `80`, `443`, `2222`, and `5525`. Open these
 only between the hosts that need them, not to end users.
 
+<VersionBadge version="5.3.0" kind="changed" />
+
+From v5.3.0, Chen, Kael, and Lion are consolidated into the KoKo container, and
+Magnus and NEC are consolidated into the Razor image (Enterprise Edition), and
+the standalone Celery container is removed. The listening ports above are
+unchanged where the consolidated service still exposes them, but the former
+standalone containers no longer appear in firewall or monitoring inventories.
+Verify which ports your installation exposes before closing or opening rules.
+
 ### Magnus database ports
 
-Magnus is the database proxy. Port `5525` is the proxy port, while the client
-connection to the proxied database uses a protocol port allocated per database
-type: `33060` for MySQL, `54320` for PostgreSQL, and `63790` for Redis. Open `5525`
-and the protocol port of each database type you expose. The
-[Troubleshooting](/operations/troubleshooting) and [FAQ](/reference/faq) pages use
-the same convention.
+The Magnus database proxy runs inside the Razor container from v5.3.0. Port
+`5525` is the proxy port, while the client connection to the proxied database
+uses a protocol port allocated per database type: `33060` for MySQL, `54320` for
+PostgreSQL, and `63790` for Redis. Open `5525` and the protocol port of each
+database type you expose. The [Troubleshooting](/operations/troubleshooting) and
+[FAQ](/reference/faq) pages use the same convention.
 
 ## Container network
 
@@ -155,6 +164,21 @@ When a load balancer or reverse proxy sits in front of JumpServer, restrict the
 backend ports to the proxy's source addresses. The proxy itself must forward
 WebSocket connections, and the JumpServer `DOMAINS` setting must include the public
 domain or IP users type in the browser.
+
+<VersionBadge version="5.3.0" kind="new" />
+
+To preserve real client IPs when a trusted proxy forwards connections to the KoKo
+Web proxy on `5001`, set `TRUSTED_PROXY_CIDRS` in the KoKo component environment
+to the proxy's source CIDRs (for example `10.0.0.0/8,192.168.10.0/24`). KoKo
+accepts PROXY protocol v1 TCP4/TCP6 headers only from those ranges. Use the same
+value on Razor and NEC when they sit behind the trusted proxy. See
+[Configuration](/operations/configuration#trusted-proxy-networks).
+
+## Version history
+
+| Version | Change                                                                                                                                                |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Consolidated Magnus and NEC into the Razor image, Chen, Kael, and Lion into KoKo, and documented `TRUSTED_PROXY_CIDRS` for proxy-protocol client IPs. |
 
 ## Related topics
 

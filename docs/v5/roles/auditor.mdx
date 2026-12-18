@@ -6,7 +6,8 @@ description: "Understand System Auditor and Organization Auditor roles and the A
 # Auditor Guide
 
 <Alert type="xpack">
-**Audit reports** require JumpServer Enterprise Edition. Raw session and log evidence remains available according to your deployment configuration.
+  **Audit reports** require JumpServer Enterprise Edition. Raw session and log
+  evidence remains available according to your deployment configuration.
 </Alert>
 
 Auditors review evidence without changing platform configuration. **System
@@ -16,10 +17,10 @@ how the role layers combine.
 
 ## Auditor roles
 
-| Role | Scope | What it grants |
-| --- | --- | --- |
-| System Auditor | System | Audits module across organizations |
-| Organization Auditor | Organization | Audits within one organization |
+| Role                 | Scope        | What it grants                     |
+| -------------------- | ------------ | ---------------------------------- |
+| System Auditor       | System       | Audits module across organizations |
+| Organization Auditor | Organization | Audits within one organization     |
 
 Both roles are read-oriented. Neither role grants Console administration, PAM
 automation, or System Settings by default.
@@ -28,8 +29,8 @@ automation, or System Settings by default.
 
 ### Sessions
 
-- [Asset Sessions](/features/audits/sessions/asset-sessions) — online and historical sessions, replay, and download
-- [Session Commands](/features/audits/sessions/session-commands)
+- [Session Records](/features/audits/sessions/asset-sessions) — online and historical sessions, replay, and download
+- [Command Records](/features/audits/sessions/session-commands)
 - [File Transfer](/features/audits/sessions/file-transfer)
 - [Online Devices](/features/audits/sessions/online-devices)
 
@@ -70,7 +71,7 @@ provided the user also holds a role there.
 Common tasks:
 
 1. Open **Audits > Dashboard** and select the time range.
-2. Open **Sessions > Asset Sessions** to replay or download a recording.
+2. Open **Audits > Sessions > Session records** to replay or download a recording.
 3. Open **Activities** to correlate login, operation, and password-change events.
 4. Open **Reports** when a summarized export is required.
 

@@ -16,36 +16,45 @@ installation, and the path of a connection.
 JumpServer is organized into five layers. Each layer can be scaled independently
 in a production deployment.
 
-| Layer | Responsibility | Typical components |
-| --- | --- | --- |
-| Load | Receives browser and client traffic, balances it across nodes, terminates TLS | HAProxy, built-in Nginx |
-| Access | Authenticates users, serves the web UI and API, coordinates connections | Core, Web |
-| Protocol | Terminates SSH, RDP, database, VNC, and application sessions | KoKo, Lion, Razor, Magnus, Chen, Nec, Panda, Tinker |
-| Data | Stores platform records, sessions, queues, and cache | PostgreSQL, Redis |
-| Storage | Persists recordings, logs, and shared files | NFS or object storage, Elasticsearch |
+| Layer    | Responsibility                                                                | Typical components                                                           |
+| -------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Load     | Receives browser and client traffic, balances it across nodes, terminates TLS | HAProxy, built-in Nginx                                                      |
+| Access   | Authenticates users, serves the web UI and API, coordinates connections       | Core, Web                                                                    |
+| Protocol | Terminates SSH, RDP, database, VNC, and application sessions                  | KoKo (with Chen, Kael, and Lion), Razor (with Magnus and NEC), Panda, Tinker |
+| Data     | Stores platform records, sessions, queues, and cache                          | PostgreSQL, Redis                                                            |
+| Storage  | Persists recordings, logs, and shared files                                   | NFS or object storage, Elasticsearch                                         |
 
 ## Components
 
 - **Core** is the central service. It stores and serves every record, enforces
   authorization, and is the registration point for all other components. No other
   component works if Core is unavailable.
-- **KoKo** handles character protocols such as SSH and Telnet and provides the
-  backend for Web Terminal character sessions.
-- **Lion** handles graphical protocols and provides browser access to Windows
-  assets.
+- **KoKo** handles character protocols such as SSH and Telnet, serves the
+  embedded Web Terminal proxy, and provides the MCP endpoint. From v5.3.0, the
+  former standalone **Chen** (database workspace), **Kael** (AI assets), and
+  **Lion** (graphical and browser desktop) services run inside the KoKo
+  container. The Chen browser path is served under `/koko/chen`.
 - **Razor** is the RDP proxy used by the JumpServer Client for Windows assets.
-- **Magnus** is the database proxy used when connecting to database assets.
-- **Chen** is the web database client for browser-based database sessions.
-- **Nec** is the VNC proxy, while **Panda** and **Tinker** are application
-  publishing hosts for virtual applications.
-- **Kael** supports AI assets, and **Celery** executes asynchronous and scheduled
-  automation tasks.
+  From v5.3.0, the former standalone **Magnus** (database proxy) and **Nec**
+  (VNC proxy) services are consolidated into the Razor image in Enterprise
+  Edition deployments.
+- **Panda** and **Tinker** are application publishing hosts for virtual and
+  remote applications.
+- The standalone **Celery** container is no longer part of the default
+  deployment from v5.3.0. Asynchronous jobs and scheduled tasks continue to run
+  through the application services.
 - **Video Worker** converts recordings produced by graphical components into MP4
   format. It is an enterprise component.
 - **JDMC** is the host management service. In enterprise installations it runs on
   the JumpServer host as a systemd service, next to the containers.
 - **Web** (Nginx) serves the web frontend and proxies API, terminal, and RDP
-  traffic to the other components.
+  traffic to the other components. The KoKo Web proxy listens on port `5001`.
+
+## Version history
+
+| Version | Change                                                                                                                                                                                                     |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Consolidated Chen, Kael, and Lion into KoKo; consolidated Magnus and NEC into Razor (Enterprise Edition); removed the standalone Celery container definition; moved the Chen browser path to `/koko/chen`. |
 
 ## Connection flow
 

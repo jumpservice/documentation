@@ -41,6 +41,11 @@ created**, **Requested for me**, and **All tickets**, and use **Type** and
 </div>
 
 <div>
+  Optionally attach supporting files to help the approver understand the
+  request.
+</div>
+
+<div>
   Submit the ticket. It appears in the list and moves through the approval steps
   defined in the ticket flow.
 </div>
@@ -48,6 +53,21 @@ created**, **Requested for me**, and **All tickets**, and use **Type** and
 </Steps>
 
 ![Figure 2: Create ticket form with basic, authorization, and validity sections.](/images/v5/jumpserver/v5_ticket_create_01.png)
+
+<VersionBadge version="5.3.0" kind="new" />
+
+### Attachments
+
+You can attach up to five files to a ticket, each no larger than 10 MB. Accepted
+formats are JPG, PNG, PDF, Word (DOC, DOCX), and Excel (XLS, XLSX). Attachments
+are visible to approvers while reviewing the ticket.
+
+Attachments expire after the configured **Attachment retention** period. The
+retention period starts when the ticket is submitted and does not depend on the
+ticket status. After it expires, the attachment shows **Expired** and cannot be
+opened. An administrator configures the retention period under
+**System Settings > Features > Ticket settings**. See
+[Features](/features/system-settings/general/features#ticket).
 
 | Field                   | Description                                                                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,3 +130,9 @@ enabled features and license.
   record remains available for review. Auditors can review ticket history from
   [Ticket Audits](/features/audits/tickets).
 </Alert>
+
+## Version history
+
+| Version | Change                                                                      |
+| ------- | --------------------------------------------------------------------------- |
+| v5.3.0  | Added **Attachments** with an expiry period counted from ticket submission. |

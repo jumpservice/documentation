@@ -1,0 +1,250 @@
+---
+title: "Agent / MCP"
+description: "Connect AI agents to JumpServer through MCP, authorize access to assets, and review Agent sessions and operations."
+---
+
+# Agent / MCP
+
+<VersionBadge version="5.3.0" kind="new" />
+
+**Agent / MCP** lets external AI agents connect to JumpServer through the Model
+Context Protocol (MCP). Users authorize each agent client to act on their behalf,
+and the agent operates only on assets that the authorizing user can already
+access. Asset permissions, command filtering, review, and approval rules still
+apply, and Agent activity is recorded in dedicated audit views.
+
+Asset passwords and private keys are never sent to the agent. The agent submits
+a tool request, JumpServer checks the current authorization, and the operation
+runs on the asset through the same protocol components used by other sessions.
+
+## Prerequisites
+
+- JumpServer Core, KoKo, and the web frontend are on v5.3.0 or later, and the
+  database migrations have completed.
+- An administrator with the **System Settings** permission configures MCP access.
+- The client supports remote MCP over Streamable HTTP and OAuth browser
+  authorization.
+- The user has at least one organization and is authorized to use the assets
+  they want the agent to reach.
+- Approval workflows used by Agent operations require JumpServer Enterprise
+  Edition. Command filtering and review are enforced from their own settings.
+
+## Administrator setup
+
+Open **System Settings > AI Assistant > Agent / MCP**.
+
+| Field                                   | Description                                                                                                                                                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Enable MCP access**                   | Turns MCP access on or off. When disabled, KoKo stops accepting new MCP requests; operations already accepted finish and their audit records are delivered.                                          |
+| **MCP access URL**                      | Full external HTTP or HTTPS URL that clients can reach, usually the site address followed by `/koko/mcp`. Do not include credentials, a query string, or a fragment. Disable MCP before clearing it. |
+| **Allow automatic client registration** | Lets new clients register themselves before the user signs in and authorizes access. Disabling this stops new registrations without revoking existing authorizations.                                |
+
+When you enable MCP while the URL is blank, the dialog uses the current site
+address followed by `/koko/mcp`. If KoKo or the proxy uses a custom external
+path, enter the actual URL instead. KoKo checks for configuration changes every
+60 seconds, so allow up to a minute for a change to take effect.
+
+The client also needs a valid **Site URL** under **System Settings > General >
+Basic settings**. The authorization service address and browser callback are
+built from that site address. If the site uses a self-signed certificate, give
+users a copy of the CA certificate for their MCP client and browser trust store.
+
+<Alert type="note">
+  To enable MCP, first run the normal upgrade and database migrations, including
+  `terminal.0018_agent_mcp`. Enabling the service without the migration does not
+  work. Reversing proxy, TLS, and capacity changes is an administrator task; see
+  [Configuration](/operations/configuration) and [Security
+  hardening](/operations/security-hardening).
+</Alert>
+
+### Reverse proxy and TLS
+
+The MCP URL must reach KoKo through the external reverse proxy. The proxy must
+forward the MCP path and its `/files/upload`, `/files/download`, and
+`/.well-known/oauth-protected-resource` subpaths to KoKo, while `/core/auth/`,
+`/.well-known/oauth-authorization-server`, and the regular Core API paths go
+to Core. Keep the `Authorization` header and the MCP protocol headers.
+
+File transfers can be up to 100 MiB per file. Allow at least five minutes for
+file requests and check the request body size limit on the proxy. TLS terminates
+at the reverse proxy or ingress; KoKo itself does not need to serve HTTPS.
+
+### Capacity and storage
+
+MCP uses the existing KoKo deployment. The default limits are suitable for a
+single KoKo node; multiple active KoKo nodes are not coordinated for the same
+MCP operation. Capacity, queue timeout, and journal limits can be adjusted in
+the KoKo configuration (`MCP_MAX_*`, `MCP_QUEUE_TIMEOUT`, and
+`MCP_JOURNAL_MAX_SIZE`). Persistent MCP audit evidence lives under the KoKo
+data directory; keep that directory on persistent storage and include it in
+backups. For the full list, see the KoKo configuration file delivered with the
+release.
+
+## User connection
+
+Each user connects their own agent client. Open **Personal Settings > Agent /
+MCP**, select **Connection guide**, and use the MCP URL and instructions shown
+there.
+
+1. Copy the **MCP access URL**, or select **Copy for agent** and send the
+   instruction to the agent you are using.
+2. The client connects to the URL and opens the JumpServer browser sign-in
+   page. Sign in and confirm the authorization. No organization selection is
+   required; the authorization covers every organization you can currently
+   access.
+3. Complete any browser verification required by the site. Return to the client
+   and allow it to load the tool list. For example, in Codex reopen the session
+   and run `/mcp` to check the connection.
+4. Ask the agent to search assets first. Confirm that it can see the assets,
+   accounts, and protocols you expect before allowing it to connect.
+
+The Connection guide provides ready-to-run Codex commands. If the client does
+not support automatic registration, ask an administrator to confirm that both
+MCP access and automatic client registration are enabled, or consult the
+connection guide for manual client setup.
+
+### My clients
+
+In **Personal Settings > Agent / MCP**, the **My clients** tab lists the agent
+clients that you have authorized:
+
+| Column         | What it shows                                             |
+| -------------- | --------------------------------------------------------- |
+| **Name**       | The client name supplied by the agent application.        |
+| **Client ID**  | The identifier assigned to the client when it registered. |
+| **Status**     | **Authorized** or **Authorization expired**.              |
+| **Expires at** | When the current browser authorization expires.           |
+| **Actions**    | **Revoke** removes your authorization for that client.    |
+
+- Each browser authorization lasts **7 days**. An access token refresh does not
+  extend this deadline; authorize the client in the browser again after it
+  expires.
+- You can authorize up to **10 different clients**. Reauthorizing the same
+  client does not use another slot. Expired clients keep their slot until they
+  are revoked.
+- Revoking a client ends your authorization in all organizations. Operations
+  that are already running lose authorization. When nobody else has authorized
+  the client, its registration is removed as well; audit history is retained.
+- Administrators manage the service configuration, not your personal client
+  list. Your clients are visible only to you, and each client's operations are
+  identified in the audit log.
+
+## Tools and operations
+
+The MCP service exposes ten tools. The exact list available in a session may be
+narrower depending on your permissions and the asset protocol.
+
+| Tool               | Purpose                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `search_assets`    | Search authorized assets, accounts, and protocols, including organization names and IDs.                                      |
+| `connect_asset`    | Open or reuse a controlled session to an asset and return a session ID and an action ID.                                      |
+| `query_sessions`   | Find an active session or list active sessions; it does not reconnect to a closed session.                                    |
+| `disconnect_asset` | Stop accepting new operations and close the session after accepted operations finish.                                         |
+| `execute_command`  | Run an SSH, WinRM, Kubernetes, SQL, Redis, or MongoDB command or query according to the asset protocol.                       |
+| `query_actions`    | Check the progress, output, and final result of a submitted operation.                                                        |
+| `cancel_action`    | Ask JumpServer to cancel an operation. The affected remote operation may still be running if the asset cannot be interrupted. |
+| `file_read`        | List directories, inspect files, read small text files, or prepare a file download over SFTP or an allowed file protocol.     |
+| `file_write`       | Write small text files, upload files, create directories, rename, or remove files over SFTP or an allowed file protocol.      |
+| `open_terminal`    | Open a human-controlled terminal when an operation requires interactive input or manual confirmation.                         |
+
+Supported asset protocol families include SSH, WinRM, Kubernetes, SFTP, MySQL,
+MariaDB, PostgreSQL, SQL Server, Oracle, DB2, Dameng, ClickHouse, OceanBase,
+Redis, and MongoDB. Kubernetes automation is limited to `kubectl get`,
+`describe`, and bounded `logs` queries; other Kubernetes operations must be
+confirmed in a human terminal.
+
+### What happens when an agent acts
+
+1. The agent calls `connect_asset`. JumpServer returns a session and action ID.
+2. Depending on policy, the connection may need the user to complete an
+   authorization page, confirm a reason, provide MFA or a personal credential,
+   or wait for an approval workflow. The agent shows a link to the user when
+   human action is required.
+3. Once connected, the agent submits commands or file operations. Each
+   operation returns an action ID; the client polls `query_actions` for output
+   and the final status.
+4. When the work is done, the agent calls `disconnect_asset`.
+
+A tool call returning successfully only means JumpServer accepted the request.
+The operation is complete only when `query_actions` returns a terminal status.
+`unknown` means the outcome on the asset cannot be confirmed; check the asset
+before retrying. If a client retries a request whose result is uncertain, it
+must reuse the original idempotency key and query the original action instead
+of creating a new operation.
+
+## Permissions, review, and approvals
+
+- **Asset and account permissions** are checked for the authorizing user on
+  every request, including the current organization membership. Removing a user
+  from an organization removes the agent's access to that organization.
+- **Command filtering and review** apply to Agent operations. Rules that block
+  or require review stop execution; operations that ask for confirmation cannot
+  be completed by the agent alone and must be handled through the human
+  terminal. For details, see
+  [Command filter](/features/console/policies/acls/command-filter).
+- **Approval workflows**, where configured, use the normal ticket flow. The
+  agent receives a link to the approval; the approver and MFA steps are
+  completed in JumpServer, not by the agent. See
+  [Approval workflows](/features/workbench/tickets/ticket-flow).
+- The agent cannot read the asset password or private key from JumpServer. It
+  can request operations only through the tool contract, and it cannot bypass
+  access control by calling the API directly.
+- Interactive flows that need face verification are not available in the MCP
+  path; use a normal Web Terminal session instead.
+
+## Audit Agent activity
+
+Agent operations are recorded separately from human terminal sessions. Use
+these tabs with an account that has the corresponding audit permissions:
+
+- **Audits > Session records > Agent sessions**: sessions opened by Agent
+  clients, including status, user, asset, account, protocol, and creation time.
+  Open a session to see **Details**, **Agent operations**, and
+  **File transfers**.
+- **Audits > Command records > Agent operations**: each operation requested by
+  an Agent client, with its type, user, status, and creation time. Open a row to
+  see the **Operation request**, **Result**, **Output** (including execution
+  events), and any approval link.
+
+The **Agent sessions** tab requires `terminal.view_agentsession` and the
+**Agent operations** tab requires `terminal.view_agentaction`. The normal
+audit organization restrictions still apply. If an operation produced a file
+transfer, its file record is also available under the related file transfer
+log when file retention is configured.
+
+The MCP service keeps evidence locally on KoKo until Core confirms it. If Core
+is temporarily unavailable, delivery resumes after reconnection; this does not
+grant access to assets. The audit history remains available even after the
+client registration is revoked.
+
+## Troubleshooting
+
+| Symptom                                          | What to check                                                                                                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The personal page says MCP access is unavailable | An administrator has not enabled MCP or has not set an MCP access URL. Existing authorizations can still be revoked.                                                                                                |
+| A new client cannot register                     | Automatic client registration is disabled. Use an existing authorized client or ask the administrator to enable registration.                                                                                       |
+| Browser authorization returns to the wrong place | Confirm the Site URL is reachable by the browser, that the client uses a loopback callback supported by the site, and that the client is running on the same computer as the browser (or can receive the callback). |
+| The agent reports a certificate error            | Install the site's CA certificate in the client and browser trust stores, or use a publicly trusted certificate.                                                                                                    |
+| The agent has no tools                           | Reload the client and its MCP connection, confirm the authorization and organization access, and check that the session has enabled the JumpServer tool list.                                                       |
+| A request fails with `capacity_exceeded`         | KoKo has reached a configured operation or queue limit. Retry later or ask the administrator to review capacity settings. Do not replay an operation with an uncertain result.                                      |
+| A command is rejected by policy                  | Review the command filter rule, the asset authorization, and any required review or approval. Human confirmation is available through `open_terminal`.                                                              |
+
+Do not paste asset passwords, private keys, or authorization tokens into an
+agent conversation. Use JumpServer's browser authorization and personal
+credential dialogs instead.
+
+> **Screenshot needed:** Add English screenshots of **System Settings > AI Assistant > Agent / MCP** and **Personal Settings > Agent / MCP → Connection guide** in JumpServer v5.3.0, and save them as `/images/v5/jumpserver/v5_mcp_settings_01.png` and `/images/v5/jumpserver/v5_mcp_connection_guide_01.png`.
+
+## Version history
+
+| Version | Change                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------ |
+| v5.3.0  | Added audited AI Agent access through MCP, personal client authorization, and audit views. |
+
+## Related topics
+
+- [AI Assistant](/features/general/support/ai-assistant)
+- [Command filter](/features/console/policies/acls/command-filter)
+- [Approval workflows](/features/workbench/tickets/ticket-flow)
+- [Session records](/features/audits/sessions/asset-sessions)
+- [System settings](/features/system-settings/)

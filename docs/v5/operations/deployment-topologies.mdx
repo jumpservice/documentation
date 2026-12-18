@@ -30,6 +30,16 @@ production environments. The host is a single point of failure, so keep regular
 [database and static file backups](/operations/backup-restore) and monitor disk
 space under `VOLUME_DIR`.
 
+<VersionBadge version="5.3.0" kind="changed" />
+
+From v5.3.0, the default deployment runs fewer containers: Chen, Kael, and Lion
+are consolidated into KoKo, Magnus and NEC are consolidated into Razor in
+Enterprise Edition, and the standalone Celery container is removed. The bundled
+Docker is upgraded to `29.10.1`; upgrades replace the Docker binaries on
+confirmed prompts and clean up previous release images. Update backup scripts,
+monitoring, and custom proxy routes that refer to the former containers or the
+old Chen path.
+
 ## Two-node high availability
 
 Two JumpServer nodes run the same services behind a load balancer. The nodes share
@@ -45,6 +55,14 @@ Key requirements:
 - If a built-in database is used instead of an external service, bind the built-in
   database to each node's fixed HA address with `POSTGRESQL_EXPOSE_HOST` or
   `MYSQL_EXPOSE_HOST` and the matching `*_EXPOSE_PORT` settings.
+- When a load balancer or reverse proxy forwards client connections, set
+  `TRUSTED_PROXY_CIDRS` in the KoKo component environment (and in Razor and NEC
+  where applicable) to the proxy's CIDRs. See
+  [Configuration](/operations/configuration#trusted-proxy-networks).
+- In v5.3.0, upgrade each node with the same package and verify that the
+  consolidated KoKo and Razor containers replace the former standalone
+  services; JDMC Docker Compose orchestration, restart, and PostgreSQL recovery
+  were also improved for Enterprise Edition HA deployments.
 
 ## Distributed deployment
 
@@ -80,3 +98,16 @@ The supporting services must meet these minimum versions:
 Connection security for the built-in database and cache is described in
 [Configuration](/operations/configuration); the high-availability options depend
 on the external service you choose.
+
+<Alert type="note">
+  JumpServer v5.3.0 adds an opt-in MySQL 5.7 compatibility mode and resolves
+  UUID storage compatibility on MariaDB. Review [Version-specific upgrade
+  notes](/upgrade#version-specific-upgrade-notes) before enabling a
+  compatibility option or upgrading an existing MySQL or MariaDB database.
+</Alert>
+
+## Version history
+
+| Version | Change                                                                                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Consolidated standalone protocol containers, upgraded bundled Docker to 29.10.1, improved Enterprise Edition HA restart and PostgreSQL recovery, and added `TRUSTED_PROXY_CIDRS` support for trusted proxies. |

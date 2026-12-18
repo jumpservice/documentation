@@ -54,6 +54,12 @@ page is labelled **Related to me**.
 </div>
 
 <div>
+  Review any attachments included with the ticket. For a **Login review**
+  ticket, read the optional **Application reason** shown with the login IP,
+  city, and time.
+</div>
+
+<div>
   Check the approval steps and the conversation on the right side. Add a
   **Reply** if you need more information from the applicant.
 </div>
@@ -72,6 +78,14 @@ page is labelled **Related to me**.
 </Steps>
 
 ![Figure 2: Ticket detail with approval progress and decision actions.](/images/v5/jumpserver/v5_ticket_approval_detail_01.png)
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+Ticket attachments show their expiry date. Once the attachment retention period
+has passed, the file is marked **Expired** and cannot be opened. For **Login
+review** tickets, the applicant can include an optional **Application reason**
+before submitting the login approval; it is visible here and in the approval
+list, including batch approval.
 
 ## Processed and copied tickets
 
@@ -118,3 +132,9 @@ would approve individually.
   approval message without signing in to JumpServer. Decisions made there use
   the same approval flow and are recorded in the ticket history.
 </Alert>
+
+## Version history
+
+| Version | Change                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added optional **Application reason** for login review tickets and ticket attachment expiry display. |

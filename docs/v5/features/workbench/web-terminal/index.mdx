@@ -59,6 +59,13 @@ target appears. The client workspace shows the same drop target in
 Broadcasting sends input to the selected sessions only. Access control and command
 auditing still apply to each session independently.
 
+<VersionBadge version="5.3.0" kind="changed" />
+
+When digit tab shortcuts are enabled and at least two sessions are open, hold
+`Ctrl` (`⌘` on macOS) to show a shortcut badge on each session tab. The badge
+shows the number key that switches to that tab; press `Ctrl + 1`–`9` (`⌘ + 1`–`9`
+on macOS) to switch tabs. Badges hide when you release the modifier key.
+
 ## AI Assistant
 
 Select the **AI Assistant** button in the top toolbar to open the assistant in the
@@ -77,6 +84,33 @@ not visible in another.
 
 ![Figure 3: Organization switcher in the Web Terminal.](/images/v5/jumpserver/v5_user_wb_luna_17.png)
 
+## Session Files panel
+
+<VersionBadge version="5.3.0" kind="new" />
+
+While an SSH session is active, open the right panel and select **Files** to
+browse and manage files for the current asset without leaving the terminal. The
+panel reuses the current SSH session's asset and account, shows a compact file
+manager, and lets you upload, download, rename, or delete files that the
+authorized account can access. Select **Open files** to open the full File
+Manager when you need more space or additional tools.
+
+The **Files** tab appears only for SSH sessions whose platform enables SFTP and
+whose account has the required file permissions. If the tab is unavailable,
+check the asset's SFTP protocol and file upload/download permissions.
+
+> **Screenshot needed:** Add an English screenshot of an active SSH session with the right-panel **Files** tab open in JumpServer v5.3.0, and save it as `/images/v5/jumpserver/v5_web_terminal_sftp_panel_01.png`.
+
+## ZMODEM uploads
+
+<VersionBadge version="5.3.0" kind="new" />
+
+When a program on the remote host starts a ZMODEM receive, the terminal opens an
+**Upload file** dialog. Drag a file into the dialog or click to select one, then
+choose **Upload**. Progress and transfer status appear in the terminal. The
+upload uses the active SSH session and is subject to the same access rules and
+audit records as other file operations.
+
 ## File Manager
 
 Select **File Manager** in the top toolbar to open the file view:
@@ -85,9 +119,19 @@ Select **File Manager** in the top toolbar to open the file view:
 - **Connect remote asset** — open an SFTP session to an authorized asset and
   upload files to its current directory.
 
-After a session starts, use **Transfer Center** in the status bar to review the
-queue and progress. See [File Transfer](/features/workbench/my-assets/file-transfer) for the
+When you connect to an SFTP asset, it opens at the account's home directory by
+default. You can still navigate to other directories that the account is
+allowed to access. After a session starts, use **Transfer Center** in the status
+bar to review the queue and progress. See [File Transfer](/features/workbench/my-assets/file-transfer) for the
 separate multi-asset transfer job.
+
+## Direct SFTP connections
+
+When a direct SFTP connection reaches an asset that requests
+keyboard-interactive input, such as a second verification prompt, KoKo forwards
+the prompt to the connecting SSH/SFTP client. Use a client that supports
+keyboard-interactive input and answer within two minutes. If the target prompts
+for a second factor, have the required device ready before connecting.
 
 ## Personal menu
 
@@ -110,6 +154,7 @@ settings pages.
   components, license, or your assigned connection methods may not allow it.
 </Alert>
 
-| Version | Change                                                                                   |
-| ------- | ---------------------------------------------------------------------------------------- |
-| v5.2.0  | Added flexible split views, SSH input broadcasting, and customizable keyboard shortcuts. |
+| Version | Change                                                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added the embedded **Files** side panel for SSH sessions, ZMODEM upload dialog, shortcut hints, Web RDP keyboard layouts, and default home-directory SFTP browsing. |
+| v5.2.0  | Added flexible split views, SSH input broadcasting, and customizable keyboard shortcuts.                                                                            |

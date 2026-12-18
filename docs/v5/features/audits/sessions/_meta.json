@@ -2,12 +2,12 @@
   {
     "type": "file",
     "name": "asset-sessions",
-    "label": "Asset Sessions"
+    "label": "Session Records"
   },
   {
     "type": "file",
     "name": "session-commands",
-    "label": "Session Commands"
+    "label": "Command Records"
   },
   {
     "type": "file",

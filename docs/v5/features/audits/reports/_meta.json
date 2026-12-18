@@ -13,5 +13,10 @@
     "type": "file",
     "name": "account-reports",
     "label": "Account Reports"
+  },
+  {
+    "type": "file",
+    "name": "scheduled-reports",
+    "label": "Scheduled Reports"
   }
 ]

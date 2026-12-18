@@ -8,8 +8,8 @@ description: "Connect to Linux, Windows, Kubernetes, database, web, and publishe
 <Alert type="xpack">
   **Oracle, SQL Server, DB2, ClickHouse, Dameng, and OceanBase database assets**
   require JumpServer Enterprise Edition. **Client-side database, RDP, VNC,
-  RemoteApp, and VirtualApp methods** also require Enterprise Edition. Desktop
-  SSH and SFTP connections are included in Community Edition.
+  JumpVNC, RemoteApp, and VirtualApp methods** also require Enterprise Edition.
+  Desktop SSH and SFTP connections are included in Community Edition.
 </Alert>
 
 JumpServer Client is the local endpoint for authorized assets. It opens
@@ -30,15 +30,15 @@ application with the **Client** option.
 The asset platform determines which protocols and methods are available. The
 client uses the same asset catalog as the Web Terminal.
 
-| Asset type        | Common protocols                                                                                   | What the client opens                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Linux and Unix    | SSH, SFTP, VNC                                                                                     | Built-in terminal, File Manager; Application SSH/SFTP/VNC clients                            |
-| Windows           | RDP, VNC, SSH, SFTP, WinRM                                                                         | Built-in Remote Desktop and terminal with PowerShell over WinRM; Application RDP/VNC clients |
-| Kubernetes        | k8s                                                                                                | Built-in Kubernetes workspace                                                                |
-| Database          | MySQL, MariaDB, PostgreSQL, Oracle, SQL Server, DB2, Dameng, OceanBase, ClickHouse, MongoDB, Redis | Built-in Database Workbench; Application DB client; Remote Application DBX/Navicat           |
-| Web               | HTTP, HTTPS                                                                                        | Built-in Browser                                                                             |
-| Directory service | SSH, RDP, VNC, WinRM                                                                               | Built-in terminal and Remote Desktop                                                         |
-| Published apps    | RemoteApp, VirtualApp                                                                              | Remote Application (RemoteApp) or Virtual Application (VirtualApp)                           |
+| Asset type        | Common protocols                                                                                   | What the client opens                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Linux and Unix    | SSH, SFTP, VNC, SVNC (Linux)                                                                       | Built-in terminal, File Manager, SVNC Web GUI; Application SSH/SFTP/VNC/JumpVNC clients                            |
+| Windows           | RDP, VNC, SSH, SFTP, WinRM, SVNC                                                                   | Built-in Remote Desktop, SVNC Web GUI and terminal with PowerShell over WinRM; Application RDP/VNC/JumpVNC clients |
+| Kubernetes        | k8s                                                                                                | Built-in Kubernetes workspace                                                                                      |
+| Database          | MySQL, MariaDB, PostgreSQL, Oracle, SQL Server, DB2, Dameng, OceanBase, ClickHouse, MongoDB, Redis | Built-in Database Workbench; Application DB client; Remote Application DBX/Navicat                                 |
+| Web               | HTTP, HTTPS                                                                                        | Built-in Browser                                                                                                   |
+| Directory service | SSH, RDP, VNC, WinRM                                                                               | Built-in terminal and Remote Desktop                                                                               |
+| Published apps    | RemoteApp, VirtualApp                                                                              | Remote Application (RemoteApp) or Virtual Application (VirtualApp)                                                 |
 
 The same platform rules as the Web Terminal apply: a protocol must be enabled on
 the platform, and the component, license, and authorization must allow it. See
@@ -47,12 +47,12 @@ in the Web Terminal chapter for the full protocol list.
 
 ## Connection methods
 
-| Method                  | Where the session runs                                                                                         | Common examples                                                                          | Requirements                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Built-in**            | In the client window, rendered by JumpServer                                                                   | Terminal, Database Workbench, Remote Desktop, File Manager, Kubernetes, Built-in Browser | The component for the protocol is enabled; no local application is needed                           |
-| **Application**         | In a local application launched by JumpServer Client, or shown as connection details for **Connection Wizard** | SSH Client, SFTP Client, DB Client, Remote Desktop, VNC Client, and Connection Wizard    | JumpServer Client and the local application path for direct launch; Connection Wizard needs neither |
-| **Remote Application**  | In a published application, in the client window, or in the browser when started from the Web Terminal         | DBX, Navicat, WebLite, and other published applications                                  | The application is published on a RemoteApp machine; the account is authorized                      |
-| **Virtual Application** | In a published Linux application, in the client window, or in the browser when started from the Web Terminal   | VirtualApp images published by the Panda application provider                            | VirtualApp is enabled, a provider is registered, and the application is published                   |
+| Method                  | Where the session runs                                                                                         | Common examples                                                                                        | Requirements                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| **Built-in**            | In the client window, rendered by JumpServer                                                                   | Terminal, Database Workbench, Remote Desktop, SVNC Web GUI, File Manager, Kubernetes, Built-in Browser | The component for the protocol is enabled; no local application is needed                           |
+| **Application**         | In a local application launched by JumpServer Client, or shown as connection details for **Connection Wizard** | SSH Client, SFTP Client, DB Client, Remote Desktop, VNC Client, JumpVNC, and Connection Wizard         | JumpServer Client and the local application path for direct launch; Connection Wizard needs neither |
+| **Remote Application**  | In a published application, in the client window, or in the browser when started from the Web Terminal         | DBX, Navicat, WebLite, and other published applications                                                | The application is published on a RemoteApp machine; the account is authorized                      |
+| **Virtual Application** | In a published Linux application, in the client window, or in the browser when started from the Web Terminal   | VirtualApp images published by the Panda application provider                                          | VirtualApp is enabled, a provider is registered, and the application is published                   |
 
 ### Built-in
 
@@ -147,7 +147,36 @@ Run commands and upload or download files in the session after it connects.
 Windows PowerShell sessions over WinRM open in the built-in terminal. RDP and VNC
 can use either the built-in Remote Desktop or a configured local client.
 
+<VersionBadge version="5.3.0" kind="new" />
+
+Native RDP connections (Enterprise Edition) support RDS load balancing. In the
+RDP protocol settings of the asset platform, enter **RDS load balancing
+information** with the value after `loadbalanceinfo:s:` from the RDS collection
+RDP file, for example `tsv://MS Terminal Services Plugin.1.RDS-Lab`. When you
+download the `.rdp` file for **Remote Desktop**, JumpServer adds the
+corresponding `loadbalanceinfo:s:` line. The value is not added to RemoteApp or
+Web Remote Desktop connections.
+
 ![Figure 3: Windows asset session over RDP in JumpServer Client.](/images/v5/jumpserver/v5_client_windows_connection_01.png)
+
+### SVNC host desktops
+
+<VersionBadge version="5.3.0" kind="new" />
+
+SVNC is the JumpVNC desktop protocol for Linux and Windows host assets. Enable
+**SVNC** on a Host platform whose type is Linux or Windows, then enable it on
+the asset. The default SVNC port is `5922`; **Local VNC port** (default `5900`)
+is the VNC port on the JumpVNC agent loopback address. Run the JumpVNC agent on
+the host and authorize a password account named `vncuser` for the asset.
+
+- **Web GUI** opens the desktop inside the client workspace and records the
+  session and its file transfers. It is included in Community Edition and does
+  not require JumpVNC Viewer.
+- **JumpVNC** downloads an `.svnc` connection file and opens JumpVNC Viewer on
+  the user's computer. This method requires Enterprise Edition. The desktop
+  password is not entered manually. Under **Advanced options**, **Reusable SVNC
+  file** keeps the connection file reusable until it expires where reusable
+  connection tokens are allowed. Do not share the `.svnc` file.
 
 ### Kubernetes assets
 
@@ -190,6 +219,14 @@ The site address, account, and autofill method are configured on the asset in
 **Console > Assets > Web**. The client does not provide an edit entry for them.
 Web session recording requires recording storage and JumpServer Enterprise
 Edition; see [Web assets](/features/console/assets/web-assets).
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+Popup windows opened by a site stay inside the current audited browser session
+as additional tabs, and recording continues without interruption. Each page tab
+shows the site's favicon when one is available, so multiple open pages are
+easier to distinguish. Do not open links in an external browser when you need a
+recorded, audited session.
 
 #### Site security
 
@@ -236,12 +273,13 @@ under **Settings > General > Remote Desktop**.
 
 ## Version history
 
-| Version | Change                                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------------------------------- |
-| v5.2.0  | Added HTTPS certificate validation by default, certificate details, site exceptions, and HTTP risk confirmation. |
-| v5.1.0  | Changed the default remote database application to DBX.                                                          |
-| v5.0.0  | Added a unified connection entry for SSH, RDP, Kubernetes, database, RemoteApp, and web assets.                  |
-| v5.0.0  | Added Kubernetes connections from the client asset list.                                                         |
+| Version | Change                                                                                                                                   |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added SVNC host desktop access (Web GUI and JumpVNC Viewer), RDS load balancing for native RDP, and in-session web popups with favicons. |
+| v5.2.0  | Added HTTPS certificate validation by default, certificate details, site exceptions, and HTTP risk confirmation.                         |
+| v5.1.0  | Changed the default remote database application to DBX.                                                                                  |
+| v5.0.0  | Added a unified connection entry for SSH, RDP, Kubernetes, database, RemoteApp, and web assets.                                          |
+| v5.0.0  | Added Kubernetes connections from the client asset list.                                                                                 |
 
 ## Related topics
 

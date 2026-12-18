@@ -1,5 +1,113 @@
 [
   {
+    "version": "v5.3.0",
+    "date": "2026-12-17",
+    "url": "https://github.com/jumpserver/jumpserver/releases/tag/v5.3.0",
+    "summary": "Container consolidation, audited AI Agent (MCP) access, browser host desktop access and file transfer (SVNC / JumpVNC), global light and dark modes, system settings search, pause and resume for remote desktop and database sessions, and scheduled PDF audit reports.",
+    "sections": [
+      {
+        "title": "New features",
+        "items": [
+          "Audited AI Agent (MCP) operations: users can authorize personal MCP clients on demand to manage JumpServer assets across organizations, governed by existing asset permissions, command filtering, approval workflows (Enterprise Edition), and full audit trails",
+          "Secure host desktop and file transfer (SVNC / JumpVNC): access host graphical desktops and transfer files directly in the browser without local plugins, with complete session recording and file transfer auditing",
+          "Global light and dark mode across the console and authentication pages, including login, MFA, UKey, login confirmation, and password recovery",
+          "System Settings search: find settings across menus, tabs, and sections by setting name, configuration variable name, or description",
+          "Real-time pause and resume for remote desktop and database sessions during live monitoring without dropping the connection (Enterprise Edition)",
+          "Scheduled PDF audit reports and subscriptions: generate and email PDF reports on a schedule with direct report links (Enterprise Edition)"
+        ]
+      },
+      {
+        "title": "Improvements",
+        "items": [
+          "Redesigned core System Settings pages, including Basic, Authentication Security, Terminal, Cleanup, System Tools, Job Center, Email and Announcement Notifications, and MCP, with cleaner section navigation, standardized forms, email TLS certificate management, draft connection testing, and grouped searchable component logs",
+          "Embedded an SFTP side panel in the SSH Web Terminal so users can upload, download, and manage files alongside the command line while reusing the active SSH session",
+          "Added a personal security credentials overview with audit exports, and MFA-verified viewing of personal credential secrets in the Workbench with audit logging",
+          "Enhanced the Database Workbench: administrators can monitor and control active sessions; added Run All SQL and cross-database object search; saved SQL snippets default to private, can be shared, and support in-place replacement",
+          "Improved terminal and file workflows: plain text mode with shortcut feedback, drag-and-drop ZMODEM uploads, interactive secondary challenges for direct SFTP, RDS load balancing and a Belgian French virtual keyboard for Web RDP, and Web SFTP opening at the account home directory",
+          "Kept Web asset popup windows inside audited session tabs with continuous recording, and displayed site favicons for clearer tab identification",
+          "Added custom platform icon uploads across the workspace, bulk asset owner assignment, rule-based paginated account previews before account push runs, and unified report recipient selection for automation tasks and quick connectivity tests",
+          "Upgraded session recordings to the standalone V5 archive format and added high-risk command markers in terminal text replay",
+          "Decoupled file downloads from database transactions, added atomic writes, and added FTP storage connection and read timeouts for large files and recordings",
+          "Improved background task reliability by preventing duplicate or stuck async runs, refined cache pub/sub reconnection, and updated the offline ip2region and GeoLite2 City databases",
+          "Completed and refined localization across nine languages: Simplified Chinese, Traditional Chinese, Japanese, Korean, French, Spanish, Russian, Vietnamese, and Brazilian Portuguese",
+          "Aligned session monitor action labels with the online session list, improved global search navigation, and preserved browser history when returning from detail pages to lists",
+          "Added passwordless native JumpVNC Viewer connectivity with audited file transfers, and RDS load balancing for native RDP clients (Enterprise Edition)",
+          "Added RADIUS Push MFA for web logins, allowing approval with one tap on a mobile device (Enterprise Edition)",
+          "Enabled direct Windows Active Directory account management and password rotation over LDAPS or StartTLS without exposing WinRM or SSH on domain controllers (Enterprise Edition)",
+          "Enabled expiring ticket attachments, approval workflow archiving with historical records, linked-record checks before deletion, optional applicant reasons for login reviews, and unified workflow status filtering (Enterprise Edition)",
+          "Added card-level restore-to-default for Appearance, instant saving for Ticket settings, and streamlined SMS, Component Monitoring, Virtual App, and External Account Storage settings (Enterprise Edition)",
+          "Added rule-based paginated account previews to password rotation plans (Enterprise Edition)",
+          "Aligned the Audit Report Center overview with the report template catalog and loaded PDF export tools on demand (Enterprise Edition)",
+          "Expanded native database client and applet support: DataGrip and MySQL Workbench on macOS, SSMS 19 on Windows, OceanBase tenants via DBX, and MongoDB in desktop DBX (Enterprise Edition)"
+        ]
+      },
+      {
+        "title": "Bug fixes",
+        "items": [
+          "Fixed temporary password authentication failing for local users when Only allow authentication from source is enabled",
+          "Fixed false different-city login alerts after long inactivity, inaccurate never-logged-in user filtering, and valid asset permission filters including expired grants",
+          "Fixed CAS attribute sync overwriting unmapped user fields or avatars, inconsistent phone number formatting, long screen-lock password validation failures across clients, and Passkey appearing in SSH MFA options",
+          "Fixed Kubernetes clusters behind path-prefixed proxies routing to the wrong cluster, SSH gateway empty challenges stalling after public-key authentication, and truncated audit output dropping the leading prefix",
+          "Fixed inconsistent Ctrl+C copy and interrupt behavior across platforms, terminal paste formatting issues, and token entry redirects under deployment URL prefixes",
+          "Fixed remote desktop sessions missing initial keyboard focus, clipboard corruption with emojis or extended Unicode characters, and cursor rendering in exported MP4 recordings",
+          "Fixed Community Edition website assets being unable to configure or use URL allowlists (allowed_urls), and IPv6 validation errors on website assets",
+          "Added ClickHouse TLS certificate configuration and validation, and improved error reporting and auditing when database TLS handshakes fail",
+          "Fixed MySQL and MariaDB cipher suite compatibility, MariaDB primary key counts, schema-qualified MySQL trigger and event parsing, multi-line cell inline editing, intermittent SQL analysis failures, and database sessions dropping when canceling command reviews",
+          "Fixed bulk asset and database creation overwriting per-asset protocols, pushed SSH public keys missing account ownership comments, and mixed password/key execution results on POSIX and AIX hosts",
+          "Fixed Job Center ACL checks missing assets under selected nodes, batch upload audit errors disrupting transfers, inability to stop running tasks across queues, and legacy automation timeout handling",
+          "Fixed existing MCP clients remaining able to connect after MCP is disabled, Web proxy misrouting MCP OAuth discovery requests, and missing target details or history entries in Agent audits",
+          "Fixed false sensitive-data triggers when uploading large scripts through the AI assistant, missing retries for transient model errors, and multi-replica journal write failures",
+          "Fixed short username compatibility for Exchange mailboxes, missing default subjects on new-user email templates, and broken file encryption settings links in task notification emails",
+          "Fixed role permission trees failing to uncheck dependent permissions, and global connection method ACLs not respecting rule priority (Enterprise Edition)",
+          "Fixed Keycloak signing algorithm settings lost during migrations, and integer phone numbers from OAuth2 failing normalization (Enterprise Edition)",
+          "Fixed SSH certificate logins for template-managed accounts, overly broad Vault and history sync during bulk account updates, and account unlock and error message parsing when rotating AD accounts over LDAPS (Enterprise Edition)",
+          "Fixed Slack notification formatting and missing code blocks, and CMPP2 SMS configurations rejecting empty Source IDs (Enterprise Edition)",
+          "Fixed Linux RDP resolution drift in Razor, frontend RDP security settings lost during proxy reactivation, and session monitor controls remaining active after disconnect (Enterprise Edition)",
+          "Fixed Oracle AIX charset and Oracle 11g audit error decoding in Magnus, DBX Oracle connection and framing issues, Dameng JDBC handshake compatibility, and proxied SQL session login username rewriting (Enterprise Edition)",
+          "Fixed missing ticket attachments in lists, approvers blocked by attachment quotas, batch approval comments dropped, unclear rejection and timeout messages for login reviews, and ambiguous errors when publishing archived workflows (Enterprise Edition)",
+          "Fixed UCloud instance pagination gaps, Proxmox Windows guest detection, cloud sync strategy label display, and FaceLive timeout task naming (Enterprise Edition)",
+          "Fixed JDMC primary DNS validation, dynamic Core container resolution, and host management and package rollback in Docker-based JDMC deployments (Enterprise Edition)"
+        ]
+      },
+      {
+        "title": "Security enhancements",
+        "items": [
+          "Enforced pre-execution command authorization and full auditing for managed database CLI sessions (SQL, Redis, and MongoDB), unifying them under command filtering and review policies",
+          "Added per-asset and per-file auditing and archiving for batch file uploads in the Job Center",
+          "Added TLS encryption for outbound Syslog audit logs",
+          "Enforced RBAC administrator permission boundaries so bulk user edits automatically skip protected administrators",
+          "Mitigated SSRF and internal network probing by blocking loopback, link-local, cloud metadata, JumpServer Core addresses, and non-web ports by default in the Web proxy (configure allowed_urls if custom ports or targets are required)",
+          "Prevented plaintext password leakage in terminal recordings by redacting input after password prompts, including localized sudo, PAM, and SSSD prompts",
+          "Hardened the bundled database CLI (usql) to run as a least-privilege user with in-memory TLS handling and isolated per-session working directories",
+          "Strengthened SSH command ACLs to detect restricted commands invoked inside shell wrappers",
+          "Hardened login and credential safety with unified anonymous login failure responses, separate user and source-IP failure counters with clear lockout feedback, rejection of undecryptable browser payloads, and confirmation before clearing file encryption passwords",
+          "Strengthened Web proxy autofill guards to stop credential release on unsafe page states, and strictly validated LDAP CA and ClickHouse TLS certificate formats and sizes",
+          "Upgraded the Go runtime and core frontend and backend dependencies to remediate known upstream security vulnerabilities",
+          "Restricted Virtual App management to system roles only (Enterprise Edition)",
+          "Hardened OIDC verification, service credential clearing, and SSH CA trust modes (Enterprise Edition)",
+          "Redacted sensitive credentials in historical cloud account synchronization audit logs (Enterprise Edition)",
+          "Required every branch in an approval workflow to pass through an approval node (Enterprise Edition)",
+          "Upgraded Razor's bundled FreeRDP engine to 3.34.0 to include upstream handshake timeout, input validation, and memory safety fixes (Enterprise Edition)"
+        ]
+      },
+      {
+        "title": "Installation and upgrade",
+        "items": [
+          "Consolidated standalone Chen, Kael, and Lion services into the KoKo container; upgrades stop legacy containers, disable auto-restart, and retain existing data",
+          "Removed the standalone Celery container definition",
+          "Upgraded bundled Docker to 29.10.1, replacing existing Docker binaries on confirmed upgrades, verifying the Compose plugin, and cleaning up previous release images",
+          "Pinned the Ansible executor image to v0.1.2, upgraded the bundled guacd image, and removed deprecated server-side PDF export routes and unused dependencies",
+          "Added opt-in MySQL 5.7 compatibility and resolved UUID storage compatibility on MariaDB",
+          "Enabled trusted proxy network configuration (TRUSTED_PROXY_CIDRS) in the KoKo Web proxy for accurate client IPs behind reverse proxies and load balancers",
+          "Added jms2:// URI protocol registration to Linux DEB and RPM desktop client packages for direct browser launch",
+          "Consolidated Magnus and NEC into the Razor image, and upgraded bundled Tinker to v0.3.3 with versioned releases (Enterprise Edition)",
+          "Enabled shared TRUSTED_PROXY_CIDRS configuration across Razor and NEC while preserving direct native connections (Enterprise Edition)",
+          "Consolidated JDMC Docker Compose orchestration, improved high-availability restarts and PostgreSQL recovery, and added Kubernetes license support (Enterprise Edition)"
+        ]
+      }
+    ]
+  },
+  {
     "version": "v5.2.1",
     "date": "2026-11-20",
     "url": "https://github.com/jumpserver/jumpserver/releases/tag/v5.2.1",

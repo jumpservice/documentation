@@ -1,36 +1,60 @@
 ---
 title: "Global Search"
-description: "Use the global search panel to find users, groups, assets, accounts, and authorizations."
+description: "Use the global search panel to find users, groups, assets, accounts, authorizations, and system settings."
 ---
 
 # Global Search
 
 Global search is a cross-module lookup in the top navigation. It searches resources
 you are allowed to see without requiring you to open each module and filter its list
-manually.
+manually. In v5.3.0 the same search panel also searches system settings.
 
 ## Search from the top navigation
 
-1. Select the **Search** box in the top navigation, or press `Ctrl+K`.
+1. Select the **Search** box in the top navigation, or press `Ctrl+K` (`⌘K` on macOS).
 2. Type a name, address, username, or other identifying text.
 3. Results are grouped by resource type. Select a result to open its detail page or
    the relevant list.
 
 Supported resource types include:
 
-| Resource | Typical result |
-| --- | --- |
-| Users | Open the user detail page |
-| User groups | Open the group and its members |
-| Assets | Open the asset detail and account view |
-| Accounts | Open the managed account |
-| Authorizations | Open the authorization rule |
+| Resource       | Typical result                         |
+| -------------- | -------------------------------------- |
+| Users          | Open the user detail page              |
+| User groups    | Open the group and its members         |
+| Assets         | Open the asset detail and account view |
+| Accounts       | Open the managed account               |
+| Authorizations | Open the authorization rule            |
 
 Search results are limited to records visible in the current organization and to
 resources your role can view. Search does not change permissions or data; it only
 helps you navigate.
 
 ![Figure 1: Global search results](/images/v5/jumpserver/global_search01.png)
+
+## Search system settings
+
+<VersionBadge version="5.3.0" kind="new" />
+
+Administrators can find a setting without remembering which menu or tab contains
+it.
+
+1. Open the search panel with `Ctrl+K` (`⌘K` on macOS).
+2. Switch the scope from the global resource search to **Settings**.
+3. Enter a setting name, configuration variable name, or part of its description.
+   Separate several keywords with spaces to narrow the results.
+
+Each result shows where the setting is located: **Page**, **Tab**, **Section**,
+**Card**, and **Setting**. Select a result to open that settings page, tab, and
+card and highlight the matching setting. The search covers menus, tabs, and
+sections, and returns only settings relevant to your permissions.
+
+If the current page has unsaved changes, save or discard them before opening a
+setting result. Settings that are not available in the current context are
+marked **This setting is currently unavailable** and cannot be opened. Results
+can include sections that are scrolled out of view or inside collapsed cards.
+
+> **Screenshot needed:** Add an English screenshot of the **Search settings** scope with keyword results showing Page, Tab, Section, Card, and Setting locations, and save it as `/images/v5/jumpserver/v5_settings_search_01.png`.
 
 ## Notes
 
@@ -39,3 +63,9 @@ helps you navigate.
   permissions first.
 - Search is a navigation aid. Use the module list pages when you need bulk
   operations, filters, or column configuration.
+
+## Version history
+
+| Version | Change                                                                                                     |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added the **Settings** scope to global search for finding settings by name, variable name, or description. |

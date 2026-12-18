@@ -29,6 +29,14 @@ client version intended for that server.
 3. Start JumpServer Client.
 4. Sign in with your JumpServer account and select the organization if prompted.
 
+<VersionBadge version="5.3.0" kind="new" />
+
+Linux DEB and RPM packages register the `jms2://` URI protocol during
+installation. Links on a JumpServer page can then launch the installed client
+directly; the browser may ask for permission the first time. If the link does
+not open the client, confirm that it is installed from the current DEB or RPM
+package and that the browser allows external protocol handlers.
+
 ## After installation
 
 - Add or confirm the local application paths if you plan to use database or
@@ -43,3 +51,9 @@ client version intended for that server.
   specific version, download it from the server download page or the official
   GitHub releases page rather than an arbitrary mirror.
 </Alert>
+
+## Version history
+
+| Version | Change                                                               |
+| ------- | -------------------------------------------------------------------- |
+| v5.3.0  | Registered the `jms2://` URI protocol in Linux DEB and RPM packages. |

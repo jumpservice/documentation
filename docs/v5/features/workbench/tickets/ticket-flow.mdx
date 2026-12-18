@@ -31,15 +31,37 @@ approvers act on them from [Related to me](/features/workbench/tickets/awaiting-
 The list shows the flows available in the current organization, including flows
 inherited from the global organization.
 
-| Column       | Description                         |
-| ------------ | ----------------------------------- |
-| Name         | Flow name                           |
-| Type         | Ticket type the flow applies to     |
-| Organization | Organization that owns the flow     |
-| Version      | Published workflow version          |
-| Enabled      | Whether the flow is enabled         |
-| Update date  | Last modification time              |
-| Actions      | Edit, duplicate, or delete the flow |
+| Column       | Description                                                   |
+| ------------ | ------------------------------------------------------------- |
+| Name         | Flow name                                                     |
+| Type         | Ticket type the flow applies to                               |
+| Organization | Organization that owns the flow                               |
+| Version      | Published workflow version                                    |
+| Status       | **Enabled**, **Disabled**, or **Archived**                    |
+| Update date  | Last modification time                                        |
+| Actions      | Edit, clone, archive, view linked records, or delete the flow |
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+The **Status** column replaces the separate Enabled and Archived flags. Use the
+**Status** filter to show enabled, disabled, or archived workflows.
+
+### Archive and linked records
+
+<VersionBadge version="5.3.0" kind="new" />
+
+- **Archive** â€” In the workflow's **Actions**, select **Archive** and confirm.
+  New requests no longer use an archived workflow, while existing tickets keep
+  their approval history. Archived workflows cannot be edited or published.
+- **Linked records** â€” Select **Linked records** to see rules, tickets, and
+  other workflows that reference this workflow. The dialog shows the reference
+  type, name, organization, and what happens when you change the workflow, and
+  supports pagination.
+- **Delete checks** â€” JumpServer checks linked records before deleting a
+  workflow. If other records still reference it, deletion is blocked and the
+  dialog explains which records must be handled first. Use **Linked records**
+  to find them. To retire a flow that has historical tickets, archive it
+  instead of deleting it.
 
 ## Create a flow
 
@@ -94,10 +116,18 @@ inherited from the global organization.
 
 A flow can combine approval nodes with conditional branches and choose how each node reaches a decision:
 
-- **Approval modes** â€?an approval node can require all approvers or any one approver.
-- **Conditions** â€?branch to different approval paths based on the ticket data.
-- **Reassignment and additional approvers** â€?move a pending approval to another handler or add approvers while the ticket is in progress.
-- **Timeout handling** â€?define what happens when a node is not approved within the configured time.
+- **Approval modes** â€”an approval node can require all approvers or any one approver.
+- **Conditions** â€”branch to different approval paths based on the ticket data.
+- **Reassignment and additional approvers** â€”move a pending approval to another handler or add approvers while the ticket is in progress.
+- **Timeout handling** â€”define what happens when a node is not approved within the configured time.
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+Starting in v5.3.0, every branch from **Start** to **End** must include an
+approval node. You cannot save or publish a workflow with a path that bypasses
+approval through conditions, CC nodes, or an empty connection. If an existing
+workflow has such a branch, add an approval node or change the branch before
+editing or publishing it.
 
 ## How a flow is selected
 
@@ -122,8 +152,9 @@ new authorization period.
 
 ## Version history
 
-| Version | Change                                                                                                                     |
-| ------- | -------------------------------------------------------------------------------------------------------------------------- |
-| v5.2.0  | Added visual approval workflows with conditions, all/any-approver modes, reassignment, additional approvers, and timeouts. |
-| v5.2.0  | Expanded ticket approvals to password viewing and changes, file transfers, and recording downloads.                        |
-| v5.2.0  | Added authorization renewal requests from approved authorization tickets.                                                  |
+| Version | Change                                                                                                                                                                            |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added workflow archiving with preserved history, linked-record checks before deletion, unified Status filtering, and the requirement that every branch includes an approval node. |
+| v5.2.0  | Added visual approval workflows with conditions, all/any-approver modes, reassignment, additional approvers, and timeouts.                                                        |
+| v5.2.0  | Expanded ticket approvals to password viewing and changes, file transfers, and recording downloads.                                                                               |
+| v5.2.0  | Added authorization renewal requests from approved authorization tickets.                                                                                                         |

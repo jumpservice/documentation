@@ -1,77 +1,132 @@
 ---
-title: "Session Commands"
-description: "Inspect the commands users executed in asset sessions, including command output, risk level, and the related session."
+title: "Command Records"
+description: "Inspect terminal commands and Agent operations recorded in asset sessions, including command output, risk level, and the related session."
 ---
 
-# Session Commands
+# Command Records
 
-**Session Commands** shows the commands that were captured while users worked in asset sessions. Use it to reconstruct what happened during a session, check whether a command matched a risky command rule, and jump back to the full session record.
+**Command Records** (formerly Session Commands) shows the commands that were
+captured while users worked in asset sessions, and the operations requested by
+authorized AI agents. Use it to reconstruct what happened during a session,
+check whether a command matched a risky command rule, and jump back to the full
+session record.
 
-Open the page from **Audits > Sessions > Session Commands**.
+Open the page from **Audits > Sessions > Command records**.
 
 ## Overview
 
-The left panel is the **Command storage** tree. Each storage represents a command storage backend configured for the platform, such as the default server storage. Selecting a storage filters the list on the right. The list includes the command text, risk level, user, asset, account, session, and timestamp.
+The page has two tabs:
+
+- **Terminal commands** shows commands captured in human asset sessions.
+- **Agent operations** shows operations submitted through Agent / MCP clients.
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+The **Agent operations** tab is new in v5.3.0. It requires the
+`terminal.view_agentaction` permission. See [Agent / MCP](/features/general/support/mcp)
+for the agent workflow and audit fields.
+
+## Terminal commands
+
+The **Terminal commands** tab requires the `terminal.view_command` permission.
+Its left panel is the **Command storage** tree. Each storage represents a command
+storage backend configured for the platform, such as the default server storage.
+Selecting a storage filters the list on the right. The list includes the command
+text, risk level, user, asset, account, session, and timestamp.
 
 Rows are expandable: open a row to read the stored command output without leaving the list.
 
-## Prerequisites
+### Prerequisites
 
 - Sign in with an account that has the `terminal.view_command` permission, such as a system administrator or auditor.
 - Command recording and command storage must be configured in [Storage](/features/system-settings/infrastructure/storage). Without a command storage, the page has nothing to list.
 - Asset sessions must have produced command records.
 
-## Review commands
+### Review commands
 
 <Steps>
-<div>
-Select a command storage in the left tree.
-</div>
-<div>
-Set the date range or enter a search term.
-</div>
-<div>
-Expand a row to read the command output.
-</div>
-<div>
-Click the value in the **Session** column to open the related session record.
-</div>
+  <div>Select a command storage in the left tree.</div>
+  <div>Set the date range or enter a search term.</div>
+  <div>Expand a row to read the command output.</div>
+  <div>
+    Click the value in the **Session** column to open the related session
+    record.
+  </div>
 </Steps>
 
-![Figure 1: Session Commands with the command storage tree and command list.](/images/v5/jumpserver/v5_admin_cmd_01.png)
+![Figure 1: Terminal commands with the command storage tree and command list.](/images/v5/jumpserver/v5_admin_cmd_01.png)
 
-## Risk level
+### Risk level
 
 The **Risk level** column shows how command filter rules classified or handled the command, for example **Accept**, **Warning**, or **Reject**. Commands with a non-zero risk level, including warnings and rejected commands, are highlighted in red so they stand out in the list.
 
-## Customize columns and export
+### Customize columns and export
 
 Open **List preferences** from the column settings icon, select the columns to display, and click **Confirm**. Available columns include ID, command, risk level, user, asset, account, session, and datetime. **Restore defaults** returns to the standard set.
 
-![Figure 2: List preferences for session commands.](/images/v5/jumpserver/v5_admin_cmd_02.png)
+![Figure 2: List preferences for command records.](/images/v5/jumpserver/v5_admin_cmd_02.png)
 
 Click **Export**, choose **CSV** or **Excel**, select **Export all**, **Export selected**, or **Export search results**, and click **Confirm**.
 
-## Field reference
+### Field reference
 
-| Field | Description |
-| --- | --- |
-| Command | Command text captured during the session. |
-| Output | Stored command output. Expand the row to view it. |
+| Field      | Description                                                        |
+| ---------- | ------------------------------------------------------------------ |
+| Command    | Command text captured during the session.                          |
+| Output     | Stored command output. Expand the row to view it.                  |
 | Risk level | How the command was classified or handled by command filter rules. |
-| User | User who ran the command. |
-| Asset | Asset on which the command ran. |
-| Account | Account used for the connection. |
-| Session | Related session record. Select it to open the session. |
-| Datetime | When the command was recorded. |
+| User       | User who ran the command.                                          |
+| Asset      | Asset on which the command ran.                                    |
+| Account    | Account used for the connection.                                   |
+| Session    | Related session record. Select it to open the session.             |
+| Datetime   | When the command was recorded.                                     |
+
+## Agent operations
+
+<VersionBadge version="5.3.0" kind="new" />
+
+The **Agent operations** tab lists every operation requested by an Agent / MCP
+client, including operations that were rejected, expired, or are still waiting
+for approval.
+
+Each row shows:
+
+| Field        | Description                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| Operation    | The type of operation requested by the agent. Open it to see the audit detail.           |
+| User         | The user who authorized the agent client.                                                |
+| Status       | The operation's current state, such as running, succeeded, failed, rejected, or expired. |
+| Date created | When the operation was requested.                                                        |
+
+Open an operation to view:
+
+- **Details**: identifiers, user, asset, account, protocol, status, and timing.
+- **Operation request** and **Result**: the submitted request and the final result.
+- **Output**: command or query output and collapsible **Execution events**.
+- **View approval**: a link to the related approval when the operation required
+  approval.
+
+Use search and the date range to narrow the list. Agent operations require the
+`terminal.view_agentaction` permission. Agent session details, including the
+operations and file transfers for one session, are available under
+[Session Records](/features/audits/sessions/asset-sessions).
 
 ## Notes
 
 <Alert type="note">
-Command records are read-only. If command storage is backed by Elasticsearch, search and retention follow that storage configuration, and older records may no longer be available.
+  Command records are read-only. If command storage is backed by Elasticsearch,
+  search and retention follow that storage configuration, and older records may
+  no longer be available.
 </Alert>
+
+## Version history
+
+| Version | Change                                                                                         |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| v5.3.0  | Renamed the page to Command Records and added the Terminal commands and Agent operations tabs. |
 
 ## Related topics
 
-- [Asset Sessions](/features/audits/sessions/asset-sessions)
+- [Session Records](/features/audits/sessions/asset-sessions)
+- [Agent / MCP](/features/general/support/mcp)
 - [Command Filter](/features/console/policies/acls/command-filter)

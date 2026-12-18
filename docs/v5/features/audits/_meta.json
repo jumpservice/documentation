@@ -5,6 +5,11 @@
     "label": "Dashboard"
   },
   {
+    "type": "file",
+    "name": "user-credentials",
+    "label": "User Credentials"
+  },
+  {
     "type": "dir",
     "name": "sessions",
     "label": "Sessions",

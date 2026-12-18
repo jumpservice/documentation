@@ -6,7 +6,8 @@ description: "Audit and restrict JumpServer sign-in by source IP address and tim
 # User Login
 
 <Alert type="xpack">
-**Login review** requires JumpServer Enterprise Edition. Reviewers must be members of the organization, and matched sign-ins wait for approval.
+  **Login review** requires JumpServer Enterprise Edition. Reviewers must be
+  members of the organization, and matched sign-ins wait for approval.
 </Alert>
 
 **User Login** audits sign-in attempts against a user's source IP address and the
@@ -40,7 +41,8 @@ Click **Create**.
 </div>
 
 <div>
-In the **Create user login control** drawer, fill in the fields described below.
+  In the **Create user login control** drawer, fill in the fields described
+  below.
 </div>
 
 <div>
@@ -52,31 +54,47 @@ Click **Submit**, or **Save and continue adding** to create another rule.
 
 ### Field reference
 
-| Group | Field | Description |
-| --- | --- | --- |
-| Basic | Name | Required. Rule name. |
-| Basic | Priority | Integer from 1 to 100. Defaults to 50; the lower the value, the earlier the rule is matched. |
-| Users | Users | **All users**, **Specified users**, or **Attribute filter**. |
-| Rule | IP | Source IP restriction. `*` matches all. Single addresses, CIDR ranges, address ranges, and IPv6 are supported, for example `192.168.10.1`, `192.168.1.0/24`, `10.1.1.1-10.1.1.20`, or `2001:db8:2de::e13`. Press Enter to add each entry. |
-| Rule | Time period | Drag to select weekdays and hours on the grid. No selection is treated as all day, every day. Use **Clear** or **Select all** to reset. |
-| Action | Action | **Reject**, **Accept**, **Review**, or **Notify**. |
-| Other | Active | When selected, the rule takes effect. |
-| Other | Comment | Optional. |
+| Group  | Field       | Description                                                                                                                                                                                                                               |
+| ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Basic  | Name        | Required. Rule name.                                                                                                                                                                                                                      |
+| Basic  | Priority    | Integer from 1 to 100. Defaults to 50; the lower the value, the earlier the rule is matched.                                                                                                                                              |
+| Users  | Users       | **All users**, **Specified users**, or **Attribute filter**.                                                                                                                                                                              |
+| Rule   | IP          | Source IP restriction. `*` matches all. Single addresses, CIDR ranges, address ranges, and IPv6 are supported, for example `192.168.10.1`, `192.168.1.0/24`, `10.1.1.1-10.1.1.20`, or `2001:db8:2de::e13`. Press Enter to add each entry. |
+| Rule   | Time period | Drag to select weekdays and hours on the grid. No selection is treated as all day, every day. Use **Clear** or **Select all** to reset.                                                                                                   |
+| Action | Action      | **Reject**, **Accept**, **Review**, or **Notify**.                                                                                                                                                                                        |
+| Other  | Active      | When selected, the rule takes effect.                                                                                                                                                                                                     |
+| Other  | Comment     | Optional.                                                                                                                                                                                                                                 |
 
 ## Action behavior
 
-| Action | Effect on a matched sign-in |
-| --- | --- |
-| Reject | The sign-in is denied. |
-| Accept | The sign-in is allowed. |
+| Action | Effect on a matched sign-in                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------ |
+| Reject | The sign-in is denied.                                                                                 |
+| Accept | The sign-in is allowed.                                                                                |
 | Review | The user must be approved before signing in. Requires an Enterprise license and at least one reviewer. |
-| Notify | The sign-in is allowed and a notification is produced. |
+| Notify | The sign-in is allowed and a notification is produced.                                                 |
 
 <Alert type="warning">
-A **Reject** action blocks every matched sign-in while the rule is active. Before
-enabling a broad rule, test it with a small user group or a narrow IP range so
-that administrators are not locked out.
+  A **Reject** action blocks every matched sign-in while the rule is active.
+  Before enabling a broad rule, test it with a small user group or a narrow IP
+  range so that administrators are not locked out.
 </Alert>
+
+## Provide a reason for login review
+
+<VersionBadge version="5.3.0" kind="new" />
+
+When a sign-in matches a **Review** rule, the login page waits for approval. The
+applicant can enter an optional reason before submitting the approval request.
+The reason is saved on the login review ticket as **Application reason** and is
+shown in the ticket detail and the approver's list, including batch approval.
+The reason is limited to 4,096 characters.
+
+## Version history
+
+| Version | Change                                                       |
+| ------- | ------------------------------------------------------------ |
+| v5.3.0  | Added an optional applicant reason for login review tickets. |
 
 ## Related topics
 

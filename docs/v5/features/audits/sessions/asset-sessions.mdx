@@ -1,28 +1,50 @@
 ---
-title: "Asset Sessions"
-description: "Review online and historical asset sessions, terminate active connections, replay recordings, and export session records."
+title: "Session Records"
+description: "Review online, historical, and Agent asset sessions, pause or terminate live sessions, replay recordings, and export session records."
 ---
 
-# Asset Sessions
+# Session Records
 
-**Asset Sessions** records every connection that users make to assets through JumpServer. Auditors use it to confirm who connected to which asset, with which account and protocol, and when, and to close a live connection when it is no longer needed.
+**Session Records** (formerly Asset Sessions) records every connection that
+users make to assets through JumpServer, including connections opened by
+authorized AI agents. Auditors use it to confirm who connected to which asset,
+with which account and protocol, and when, and to control a live connection
+when it is no longer needed.
 
-Open the page from **Audits > Sessions > Asset Sessions**.
+Open the page from **Audits > Sessions > Session records**.
 
 ## Overview
 
-The page has two tabs:
+The page has three tabs:
 
-- **Online sessions** lists connections that are still open. You can terminate selected sessions.
-- **Historical sessions** lists connections that have ended. Historical rows can be replayed and their recordings downloaded when recording storage is configured.
+- **Online sessions** lists connections that are still open. You can monitor,
+  pause, resume, or terminate selected sessions, depending on your permissions
+  and the session type.
+- **Historical sessions** lists connections that have ended. Historical rows
+  can be replayed and their recordings downloaded when recording storage is
+  configured.
+- **Agent sessions** lists sessions opened by authorized Agent / MCP clients.
+  Open a session to review its details, Agent operations, and file transfers.
 
-Both tabs share the toolbar: search, date range, column settings, refresh, and export. Click the row number to open the session detail, which includes tabs for basic information, commands, collaboration records, and file transfers.
+<VersionBadge version="5.3.0" kind="changed" />
+
+The **Agent sessions** tab is new in v5.3.0. See
+[Agent / MCP](/features/general/support/mcp) for the agent workflow.
+
+The **Online sessions** and **Historical sessions** tabs share the toolbar:
+search, date range, column settings, refresh, and export. Agent sessions also
+support search and date filters. Click the row number or target to open the
+session details, which include tabs for basic information, commands,
+collaboration records, and file transfers.
 
 ## Prerequisites
 
-- Sign in with an account that has the `terminal.view_session` permission, such as a system administrator or auditor.
-- At least one user must have connected to an asset.
-- Session recording storage must be configured before replay or download is available.
+- Sign in with an account that has the `terminal.view_session` permission, such
+  as a system administrator or auditor. The **Agent sessions** tab requires
+  `terminal.view_agentsession`.
+- At least one user or authorized agent must have connected to an asset.
+- Session recording storage must be configured before replay or download is
+  available.
 
 ## Terminate online sessions
 
@@ -39,6 +61,44 @@ Both tabs share the toolbar: search, date range, column settings, refresh, and e
   Terminating a session disconnects the user immediately. Make sure the
   connection is no longer needed before you confirm.
 </Alert>
+
+## Pause and resume sessions
+
+<VersionBadge version="5.3.0" kind="new" />
+
+<Alert type="xpack">
+  Pausing and resuming remote desktop and database sessions requires JumpServer
+  Enterprise Edition.
+</Alert>
+
+Administrators or auditors with the `terminal.terminate_session` permission can
+pause supported live sessions during monitoring and resume them later without
+dropping the connection.
+
+<Steps>
+  <div>Open the **Online sessions** tab and locate an active session.</div>
+  <div>
+    In the session's **Actions** column, select **Pause**. The connection and
+    session context remain open, while user input or operations are paused.
+  </div>
+  <div>
+    To continue the session, select **Recovery** in the **Actions** column.
+  </div>
+  <div>
+    If the state does not change immediately, select the refresh action and
+    check the operation result later.
+  </div>
+</Steps>
+
+The action is available for supported live sessions and is hidden when a
+session has ended, the session type does not support pause, or you lack the
+required permission. Pausing is not termination: the session stays counted as
+an active connection. Use [Terminate](#terminate-online-sessions) when the
+connection must end.
+
+When a live session is shown on a ticket or approval detail, the session card
+offers the same **Monitor**, **Pause** or **Recovery**, and **Terminate**
+controls subject to your permissions.
 
 ## Review historical sessions
 
@@ -79,7 +139,23 @@ Open **List preferences** from the column settings icon, select the extra column
 
 Click **Export**, choose **CSV** or **Excel**, then select **Export all**, **Export selected**, or **Export search results**, and click **Confirm**.
 
-## Search recordings by window title
+## Replay recordings
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+Recordings created in v5.3.0 use the standalone V5 archive format: a session
+manifest and one or more recording parts stored together for the session. The
+manifest records the session labels, start and end time, and the size and
+duration of each part. Replay opens the complete recording from this archive,
+which makes playback and transcoding more reliable. Existing recordings remain
+available and can still be replayed and downloaded.
+
+For terminal text replays, the playback timeline marks commands whose risk
+level is high with a distinct marker. Select a marker to jump directly to that
+command in the recording. This makes review of long sessions faster when you
+need to check dangerous commands first.
+
+### Search recordings by window title
 
 <VersionBadge version="5.2.0" kind="new" />
 
@@ -90,29 +166,31 @@ and only one of them is relevant.
 
 ## Field reference
 
-| Field          | Description                                                         |
-| -------------- | ------------------------------------------------------------------- |
-| No.            | Row number. Click it to open the session detail.                    |
-| User           | User who opened the session.                                        |
-| Target         | Asset or target of the connection.                                  |
-| Account        | Account used to sign in to the asset.                               |
-| Protocol       | Protocol of the session, for example SSH, RDP, VNC, HTTP, or HTTPS. |
-| Start date     | When the session started.                                           |
-| Actions        | Row actions, such as replay, download, or terminate.                |
-| Remote address | Optional. Source address of the client.                             |
-| Duration       | Optional. Time between session start and end.                       |
-| Replay         | Optional. Whether a recording is available.                         |
-| Login source   | Optional. Entry point used to start the session.                    |
+| Field          | Description                                                                  |
+| -------------- | ---------------------------------------------------------------------------- |
+| No.            | Row number. Click it to open the session detail.                             |
+| User           | User who opened the session.                                                 |
+| Target         | Asset or target of the connection.                                           |
+| Account        | Account used to sign in to the asset.                                        |
+| Protocol       | Protocol of the session, for example SSH, RDP, VNC, HTTP, or HTTPS.          |
+| Start date     | When the session started.                                                    |
+| Actions        | Row actions, such as monitor, pause, resume, replay, download, or terminate. |
+| Remote address | Optional. Source address of the client.                                      |
+| Duration       | Optional. Time between session start and end.                                |
+| Replay         | Optional. Whether a recording is available.                                  |
+| Login source   | Optional. Entry point used to start the session.                             |
 
 ## Version history
 
-| Version | Change                                                                        |
-| ------- | ----------------------------------------------------------------------------- |
-| v5.2.0  | Added recording search by window title with navigation to the matching point. |
-| v5.1.0  | Added batch download for historical session recordings.                       |
+| Version | Change                                                                                                                                                                      |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added Agent sessions, pause and resume during live monitoring (Enterprise Edition), the V5 recording archive format, and high-risk command markers in terminal text replay. |
+| v5.2.0  | Added recording search by window title with navigation to the matching point.                                                                                               |
+| v5.1.0  | Added batch download for historical session recordings.                                                                                                                     |
 
 ## Related topics
 
-- [Session Commands](/features/audits/sessions/session-commands)
+- [Command Records](/features/audits/sessions/session-commands)
+- [Agent / MCP](/features/general/support/mcp)
 - [File Transfer](/features/audits/sessions/file-transfer)
 - [Online Devices](/features/audits/sessions/online-devices)

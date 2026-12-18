@@ -7,55 +7,49 @@ description: "Enable and configure optional platform capabilities: announcements
 
 <Alert type="xpack">
   **Ticket, Account storage, and VirtualApp** require JumpServer Enterprise
-  Edition. Announcement, Job center, OpenBao SSH CA, and Chat AI are included in
-  Community Edition, subject to their deployment requirements.
+  Edition. Job center and OpenBao SSH CA are included in Community Edition,
+  subject to their deployment requirements.
 </Alert>
 
 Features is a collection of switches and settings for optional capabilities. Each
 tab turns one capability on or off and exposes the parameters it needs. Some tabs
-are hidden when the required license or permission is missing.
+are hidden when the required license or permission is missing. Announcements
+are configured under **Notifications**, and the AI assistant is configured
+under **AI Assistant**.
 
 ## Overview
 
-| Tab             | What it controls                                     | Requirement        |
-| --------------- | ---------------------------------------------------- | ------------------ |
-| Announcement    | Global banner displayed to every signed-in user.     | None               |
-| Ticket          | Access-request workflow and approval behavior.       | Enterprise license |
-| Job center      | Batch command execution and its command blacklist.   | None               |
-| Account storage | External secret vault for asset account credentials. | Enterprise license |
-| OpenBao SSH CA  | Short-lived SSH certificates issued through OpenBao. | OpenBao deployment |
-| Chat AI         | AI assistant model connection and integration mode.  | None               |
-| VirtualApp      | Linux-based application publishing through Panda.    | Enterprise license |
-
-## Announcement
-
-<Steps>
-<div>
-Open the **Announcement** tab and select **Enable announcement**.
-</div>
-
-<div>Enter a subject and content. The content field supports Markdown.</div>
-
-<div>Optionally set a start and end date, and a more-information link.</div>
-
-<div>
-Click **Submit**.
-</div>
-</Steps>
-
-The announcement is displayed to all users while it is within its date window.
-The content and display behavior are also described in
-[Announcements](/features/general/workspace/announcements).
-
-![Figure 1: Announcement settings](/images/v5/jumpserver/v5_general_announcement_config_01.png)
+| Tab             | What it controls                                                       | Requirement        |
+| --------------- | ---------------------------------------------------------------------- | ------------------ |
+| Ticket          | Ticketing, attachment retention, applicant scope, and access duration. | Enterprise license |
+| Job center      | Batch command execution and its command blacklist.                     | None               |
+| Account storage | External secret vault for asset account credentials.                   | Enterprise license |
+| OpenBao SSH CA  | Short-lived SSH certificates issued through OpenBao.                   | OpenBao deployment |
+| VirtualApp      | Linux-based application publishing through Panda.                      | Enterprise license |
 
 ## Ticket
 
-Enable the **Ticket** tab to let users request asset authorization through a
-workflow. Configurable fields include approval without login and the default
-authorization period and unit. Approval rules themselves are maintained in the
-ticket module under **Flow settings**; see
-[Approval workflows](/features/workbench/tickets/ticket-flow).
+<VersionBadge version="5.3.0" kind="changed" />
+
+The **Ticket settings** tab has two cards.
+
+### Ticket management
+
+| Field                    | Description                                                                                                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ticketing**            | Turns the ticket area on or off. When enabled, users with ticket permissions see the Tickets icon in the top navigation.                                                                                                |
+| Approval without sign-in | Lets approvers approve or reject a ticket from a link in the notification without signing in.                                                                                                                           |
+| **Attachment retention** | Number of days to retain ticket attachments, from 1 to 3,650. Retention starts when the ticket is submitted, regardless of ticket status. Changes apply to existing attachments, and deleted files cannot be recovered. |
+
+### Asset access requests
+
+| Field                                         | Description                                                                                                                                                                                                                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Assets visible to applicants**              | Controls which assets applicants can request: all assets in the organization, assets covered by any assigned permission rule, or only assets covered by a valid enabled rule.                                                            |
+| **Default access duration** and **Time unit** | Default period for requested asset access. The period starts when the form opens; applicants can change both times before submitting. Assigned approvers can also change them when they can view the organization's assets and accounts. |
+
+Approval rules themselves are maintained in [Approval workflows](/features/workbench/tickets/ticket-flow).
+Ticket attachments are described in [My Tickets](/features/workbench/tickets/my-tickets).
 
 ## Job center
 
@@ -99,7 +93,7 @@ secrets back into the local database when you need to roll back.
   configuration again requires a service restart.
 </Alert>
 
-![Figure 2: Account storage settings](/images/v5/jumpserver/v5_settings_features_account_storage_01.png)
+![Figure 1: Account storage settings](/images/v5/jumpserver/v5_settings_features_account_storage_01.png)
 
 ## OpenBao SSH CA
 
@@ -111,14 +105,14 @@ connection, then load the CA public key and deploy it as `TrustedUserCAKeys` on
 each Linux target server. Set the asset account credential type to **SSH
 certificate** afterward.
 
-## Chat AI
-
-The **Chat AI** tab configures the assistant's model provider, model name, and
-integration mode. See [AI Assistant](/features/general/support/ai-assistant) for the
-capability overview and configuration guidance.
-
 ## VirtualApp
 
 Enable **VirtualApp** to allow Linux systems to serve as application providers.
 After enabling it, set `PANDA_HOST_IP` in `config.txt` and restart the service.
 For the full procedure, see [RemoteApp](/features/system-settings/infrastructure/remote-app).
+
+## Version history
+
+| Version | Change                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Moved Announcements to **Notifications** and reorganized **Ticket settings** into **Ticket management** and **Asset access requests**, adding **Attachment retention** and applicant asset scope. |

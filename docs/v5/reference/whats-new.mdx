@@ -27,6 +27,56 @@ example, <VersionBadge version="5.1.0" /> marks a section introduced in that
 release, and <VersionBadge version="5.1.0" kind="changed" /> marks a section
 whose behavior changed in that release.
 
+## v5.3.0
+
+Released December 17, 2026. The release simplifies deployment by consolidating
+standalone containers, adds audited AI Agent (MCP) access, browser host desktop
+access with file transfer (SVNC / JumpVNC), global light and dark themes, and
+system settings search, and strengthens session monitoring and audit reporting.
+
+### New capabilities
+
+| Capability                                                                                                        | Where to read more                                                  |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Audited AI Agent (MCP) access for authorized personal MCP clients across organizations                            | [Agent / MCP](/features/general/support/mcp)                        |
+| Browser host desktop access and file transfer without plugins (SVNC / JumpVNC), fully recorded and audited        | [Connect assets](/features/workbench/web-terminal/asset-connection) |
+| Global light, dark, and system theme across the console and authentication pages                                  | [Preferences](/features/general/account/preferences)                |
+| System settings search across menus, tabs, and sections by name, variable name, or description                    | [System Settings](/features/system-settings/)                       |
+| Pause and resume active RDP and database sessions during live monitoring (Enterprise Edition)                     | [Asset sessions](/features/audits/sessions/asset-sessions)          |
+| Scheduled PDF audit reports and email subscriptions with report links (Enterprise Edition)                        | [Scheduled reports](/features/audits/reports/scheduled-reports)     |
+| Passwordless native JumpVNC Viewer with audited file transfer, and RDS load balancing for native RDP clients (EE) | [Client asset connection](/features/client/asset-connection)        |
+| RADIUS Push MFA for web logins (Enterprise Edition)                                                               | [Authentication](/features/system-settings/security/authentication) |
+| Active Directory account management and password rotation over LDAPS or StartTLS (Enterprise Edition)             | [Change secrets](/features/pam/security/change-secrets)             |
+
+### Security and improvements
+
+| Change                                                                                                              | Where to read more                                                         |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Web proxy blocks loopback, link-local, cloud metadata, Core, and non-web ports by default; configure `allowed_urls` | [Web assets](/features/console/assets/web-assets)                          |
+| Managed SQL, Redis, and MongoDB CLI sessions enforce command filtering, review, and full auditing                   | [Command filter](/features/console/policies/acls/command-filter)           |
+| SSH command ACLs detect restricted commands invoked inside shell wrappers                                           | [Command filter](/features/console/policies/acls/command-filter)           |
+| Terminal recordings redact input after password prompts, including localized prompts                                | [Security hardening](/operations/security-hardening)                       |
+| Syslog audit forwarding supports TLS encryption                                                                     | [Log forwarding and SIEM](/operations/siem-log-forwarding)                 |
+| Embedded SFTP side panel, plain text mode, shortcut hints, ZMODEM uploads, Web RDP RDS LB and Belgian French layout | [Connect assets](/features/workbench/web-terminal/asset-connection)        |
+| Web asset popups stay inside audited session tabs and tabs show site favicons                                       | [Web assets](/features/console/assets/web-assets)                          |
+| Personal security credentials overview, audit export, and MFA-verified secret viewing                               | [Personal credentials](/features/workbench/my-assets/personal-credentials) |
+| V5 standalone recording archive format and high-risk command markers in terminal replay                             | [Asset sessions](/features/audits/sessions/asset-sessions)                 |
+| Report overview aligned with report templates; PDF export tools load on demand (Enterprise Edition)                 | [Reports](/features/audits/reports/)                                       |
+| Ticket attachments can expire; archived approval workflows keep history and check linked records (EE)               | [Approval workflows](/features/workbench/tickets/ticket-flow)              |
+| Job Center batch uploads record and archive per-asset and per-file audit logs                                       | [Job Center](/features/workbench/job-center/jobs)                          |
+| Task reliability improvements, updated offline IP databases, and component settings redesign                        | [System tasks](/features/system-settings/infrastructure/system-tasks)      |
+
+### Installation and upgrade
+
+| Change                                                                                                                                                 | Where to read more                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Chen, Kael, and Lion consolidated into KoKo; standalone Celery removed; Chen path moved to `/koko/chen`                                                | [Architecture](/operations/architecture)                   |
+| Bundled Docker upgraded to 29.10.1; Ansible executor pinned to v0.1.2; guacd upgraded; deprecated server-side PDF export routes removed                | [Upgrade](/upgrade#version-specific-upgrade-notes)         |
+| KoKo Web proxy uses `TRUSTED_PROXY_CIDRS` to resolve real client IPs behind proxies and load balancers                                                 | [Configuration](/operations/configuration)                 |
+| Magnus and NEC consolidated into the Razor image; Tinker v0.3.3; shared Razor/NEC `TRUSTED_PROXY_CIDRS` (Enterprise Edition)                           | [Architecture](/operations/architecture)                   |
+| JDMC Docker Compose consolidation, high-availability restart and PostgreSQL recovery improvements, and Kubernetes license support (Enterprise Edition) | [Deployment topologies](/operations/deployment-topologies) |
+| Approval workflow branches must include an approval node; new SQL snippets default to private (Enterprise Edition)                                     | [Upgrade](/upgrade#version-specific-upgrade-notes)         |
+
 ## v5.2.1
 
 Released November 20, 2026. This patch release fixes LDAP and LDAP HA username
