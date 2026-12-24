@@ -232,16 +232,28 @@ recorded, audited session.
 
 <VersionBadge version="5.2.0" />
 
-For web assets, the built-in browser validates the site certificate over HTTPS by
-default. When a certificate is not trusted, the client shows the certificate
-details so you can review them before you continue.
+For HTTPS web assets, the built-in browser supports self-signed certificates and
+certificates issued by a private certificate authority (CA) without installing
+the CA in the system trust store. Trust applies only to the HTTPS host names that
+you configure in the asset **URL** and **Allowed sites**, or in a login script
+`origin`, and only for the untrusted certificate authority error
+(`ERR_CERT_AUTHORITY_INVALID`). Other certificate errors, such as an expired
+certificate, a host name mismatch, or a revoked certificate, still fail normal
+browser validation.
 
-- Site-specific certificate exceptions can be added for sites that use a
-  certificate the client does not trust by default.
-- Opening a site over plain HTTP shows a risk confirmation before the page loads.
+Certificate trust is limited to the browser session for that web asset, matches
+only the host name and ignores the port, and does not modify the system
+certificate store. Leaving **Allowed sites** empty does not add certificate trust
+for other hosts, and trust does not extend to unconfigured hosts, including
+hosts reached through redirects.
 
-Review exceptions periodically and remove them when a site has a trusted
-certificate again.
+<Alert type="warning">
+  A self-signed or private CA certificate does not prove the identity of the
+  server. Add only hosts that you control or trust, and review the asset URL,
+  **Allowed sites**, and login script origins periodically. See [Self-signed
+  certificates](/features/console/assets/web-assets#self-signed-certificates)
+  for the full trust scope.
+</Alert>
 
 ## RDP connection security
 
@@ -276,7 +288,7 @@ under **Settings > General > Remote Desktop**.
 | Version | Change                                                                                                                                   |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | v5.3.0  | Added SVNC host desktop access (Web GUI and JumpVNC Viewer), RDS load balancing for native RDP, and in-session web popups with favicons. |
-| v5.2.0  | Added HTTPS certificate validation by default, certificate details, site exceptions, and HTTP risk confirmation.                         |
+| v5.2.0  | Added built-in browser trust for self-signed and private CA certificates on configured HTTPS web asset hosts.                            |
 | v5.1.0  | Changed the default remote database application to DBX.                                                                                  |
 | v5.0.0  | Added a unified connection entry for SSH, RDP, Kubernetes, database, RemoteApp, and web assets.                                          |
 | v5.0.0  | Added Kubernetes connections from the client asset list.                                                                                 |

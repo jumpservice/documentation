@@ -324,16 +324,36 @@ as the last step.
 
 ## Self-signed certificates
 
-Web assets trust self-signed certificates by default, so a site whose certificate
-is not issued by a public CA still opens in JumpServer. The client accepts the
-certificate that the site presents.
+For HTTPS web assets, the built-in browser and WebLite support self-signed
+certificates and certificates issued by a private certificate authority (CA)
+without installing the CA in the system trust store. The browser applies this
+trust only to the session for that web asset and only to the HTTPS host names
+that you explicitly configure:
+
+- The host name in the asset **URL**
+- The host names of origins in **Allowed sites**
+- The host names in the `origin` field of login script steps
+
+For those hosts, the browser session bypasses only the untrusted certificate
+authority error (`ERR_CERT_AUTHORITY_INVALID`). Other certificate errors, such as
+an expired certificate, a host name mismatch, or a revoked certificate, still
+fail normal browser validation. Trust matches only the host name and ignores the
+port. Leaving **Allowed sites** empty does not add certificate trust for other
+hosts, and trust does not extend to unconfigured hosts, including hosts reached
+through redirects. It does not modify the system certificate store.
 
 <Alert type="warning">
-  Because self-signed certificates are trusted by default, review a site before
-  you add it as a web asset, and add only sites that you control or trust. A
-  self-signed certificate does not prove the identity of the server, so an
-  untrusted or spoofed site can also present one.
+  Review **Allowed sites** and login script origins periodically. A self-signed
+  or private CA certificate does not prove the identity of the server. A spoofed
+  server on a configured host can also present a certificate of this kind, so
+  add only hosts that you control or trust.
 </Alert>
+
+When a self-signed or private CA SSO relay or resource host is not in the asset
+configuration, add its origin to **Allowed sites** or install the CA in the trust
+store used by the client or WebLite host. Adding an origin to **Allowed sites**
+also permits navigation to that origin. For other certificate errors, replace or
+renew the certificate, or correct the host name it covers.
 
 ## Recording and audit
 
