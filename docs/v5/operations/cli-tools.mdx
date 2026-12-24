@@ -35,6 +35,7 @@ Management Commands:
 
 More Commands:
   load_image        Loading docker image
+  backup            Backup Configuration File + Backup database
   backup_db         Backup database
   backup_no_audit   Backup database without audit data
   backup_audit      Backup audits tables
@@ -75,12 +76,20 @@ no hot reload. See [Configuration](/operations/configuration).
 
 | Command                         | Description                                                                             |
 | ------------------------------- | --------------------------------------------------------------------------------------- |
-| `./jmsctl.sh backup_db`         | Back up the database and the active configuration                                       |
+| `./jmsctl.sh backup`            | Back up the database and copy `config.txt` to `VOLUME_DIR/db_backup`                    |
+| `./jmsctl.sh backup_db`         | Back up the database only                                                               |
 | `./jmsctl.sh restore_db <file>` | Restore the database from a backup file                                                 |
 | `./jmsctl.sh tail [service]`    | Follow the log of one service, or of all services                                       |
 | `./jmsctl.sh load_image`        | Load Docker images from the offline package; the package is the documented image source |
 | `./jmsctl.sh raw <args>`        | Run an arbitrary `docker compose` command                                               |
 | `./jmsctl.sh upgrade`           | Upgrade the installation to the packaged version                                        |
+
+`./jmsctl.sh backup` and `./jmsctl.sh backup_db` write the database dump to
+`${VOLUME_DIR}/db_backup` (`/data/jumpserver/db_backup` by default).
+`./jmsctl.sh backup` also copies `/opt/jumpserver/config/config.txt` to the
+same directory. Neither command copies the certificate directories
+`/opt/jumpserver/config/certs` and
+`/opt/jumpserver/config/nginx/cert`; back them up separately.
 
 Back up before any upgrade or restore, and verify the backup file before starting
 the operation. The full procedure is in [Backup & Restore](/operations/backup-restore).

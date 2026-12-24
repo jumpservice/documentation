@@ -18,8 +18,9 @@ installation method used for the deployment.
 
 <Alert type="warning">
   An upgrade restarts services and can interrupt active sessions. Plan a
-  maintenance window, notify users, and create a verified database backup before
-  you begin. See [Backup & Restore](/operations/backup-restore).
+  maintenance window, notify users, and create a verified backup of the
+  database, configuration, and certificates before you begin. See [Backup &
+  Restore](/operations/backup-restore).
 </Alert>
 
 ## Before you begin
@@ -30,10 +31,12 @@ installation method used for the deployment.
   [Upgrade & Maintenance](/operations/upgrade-maintenance).
 - For an Enterprise offline package, verify the archive against the checksum
   supplied with it before you extract it.
-- Back up the database and the active configuration with
-  `./jmsctl.sh backup_db`; copy the backup off the host.
-- Keep the current installation package and configuration until the new version
-  has been verified.
+- Back up the database and `config.txt` with `./jmsctl.sh backup`; copy the backup
+  off the host. The command does not copy certificates, so also back up
+  `/opt/jumpserver/config/certs` and
+  `/opt/jumpserver/config/nginx/cert`.
+- Keep the current installation package, configuration, and certificate backups
+  until the new version has been verified.
 - Run the commands as `root` or a user with superuser privileges.
 
 ## Community Edition: online upgrade

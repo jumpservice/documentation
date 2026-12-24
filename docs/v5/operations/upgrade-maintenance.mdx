@@ -41,15 +41,15 @@ The detailed step-by-step upgrade for both installation types is in the
    window. Confirm custom web assets against the stricter Web proxy target policy.
 3. Schedule a maintenance window. Upgrading stops the services and interrupts
    active sessions.
-4. Back up the database and static files. See
+4. Back up the database, configuration, certificates, and static files. See
    [Backup & Restore](/operations/backup-restore). A routine database backup
    failure shows a 30-second confirmation prompt during the upgrade; a backup
    required for a PostgreSQL major version migration is still mandatory.
 5. Confirm that `DOMAINS` contains the domain or IP address users open in the
    browser. A missing trusted host is the usual cause of 400 and 403 responses after
    an upgrade.
-6. Keep the current packages and configuration backup until the new version has
-   been verified.
+6. Keep the current packages, configuration, and certificate backups until the
+   new version has been verified.
 7. After the v5.3.0 upgrade, confirm that legacy standalone containers are
    stopped and no longer restart, and that their data remains available through
    the consolidated services. Enable MCP only after `terminal.0018_agent_mcp` and
@@ -128,13 +128,16 @@ for replay conditions.
 
 Prepare the rollback before you start the upgrade, not after a check fails.
 
-- **Backup point.** Run `./jmsctl.sh backup_db` before the upgrade, verify that the
-  dump file is readable and complete, and copy it off the host. A backup that only
-  exists on the host being upgraded is not a rollback point. See
+- **Backup point.** Run `./jmsctl.sh backup` before the upgrade to back up the
+  database and `config.txt`, verify that the backup files are readable and
+  complete, and copy them off the host. The command does not copy certificates;
+  back up `/opt/jumpserver/config/certs` and
+  `/opt/jumpserver/config/nginx/cert` separately. A backup that only exists
+  on the host being upgraded is not a rollback point. See
   [Backup & Restore](/operations/backup-restore).
 - **Version anchor.** Keep the current installation package, its configuration,
-  and the database backup together, so that the restored database matches the
-  package you return to.
+  certificate backups, and the database backup together, so that the restored
+  database matches the package you return to.
 - **Rollback triggers.** Roll back when a verification check cannot be met and the
   cause is not a configuration value that you can correct, for example when Core
   does not start after the upgrade, component registration cannot be restored, or
