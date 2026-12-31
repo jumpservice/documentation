@@ -1,5 +1,5 @@
-import React from 'react';
-import Icon from './icons';
+import React from "react";
+import Icon from "./icons";
 
 interface TableRowItem {
   content: string;
@@ -13,38 +13,32 @@ interface TableProps {
 }
 
 const DataTable: React.FC<TableProps> = ({ headers, rows }) => {
-  const resolvedRows = typeof rows === 'function' ? rows() : rows;
+  const resolvedRows = typeof rows === "function" ? rows() : rows;
 
   return (
-    <div className="overflow-x-auto text-[14px] mt-5">
-      <table className="min-w-full text-center table-auto border-collapse rounded-lg border border-hairline dark:border-white/10">
+    <div className="mt-5 overflow-x-auto text-[14px]">
+      <table className="min-w-full table-auto border-collapse text-center">
         <thead>
-          <tr className="font-bold text-ink dark:text-white">
+          <tr>
             {headers.map((header, index) => (
-              <th
-                key={index}
-                className="py-3 border-b border-hairline bg-surface-soft dark:border-white/10 dark:bg-teal-mid/40 font-semibold"
-              >
-                {header}
-              </th>
+              <th key={index}>{header}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {resolvedRows.map((row, rowIndex) => (
-            <tr className="group">
+            <tr key={rowIndex}>
               {row.map((cell, cellIndex) => (
-                <td
-                  className="py-2 text-slate dark:text-white/75 group-hover:text-primary"
-                >
+                <td key={cellIndex}>
                   {cell.link ? (
                     <a
                       href={cell.link}
-                      className="block w-full h-full group-hover:text-primary"
+                      className="block h-full w-full"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {cell.content} {cell.linkIcon === false ? null : <Icon name="link" /> }
+                      {cell.content}{" "}
+                      {cell.linkIcon === false ? null : <Icon name="link" />}
                     </a>
                   ) : (
                     cell.content

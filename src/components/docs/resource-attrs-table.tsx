@@ -1,5 +1,5 @@
-import React from 'react';
-import Icon from './icons';
+import React from "react";
+import Icon from "./icons";
 
 type TableProps = {
   headers: string[];
@@ -8,14 +8,14 @@ type TableProps = {
 
 const ResourceAttributeTable: React.FC<TableProps> = ({ headers, rows }) => {
   return (
-    <div className="overflow-x-auto text-[14px] w-full mt-10">
+    <div className="mt-10 w-full overflow-x-auto text-[14px]">
       <table className="w-full table-fixed border-collapse">
         <thead>
-          <tr className="text-left text-primary">
+          <tr>
             {headers.map((header, idx) => (
               <th
                 key={idx}
-                className={`border border-hairline dark:border-white/10 px-4 py-2 break-words ${idx === 0 ? 'w-1/2' : 'w-1/2'}`}
+                className={`break-words ${idx === 0 ? "w-1/2" : "w-1/2"}`}
               >
                 {header}
               </th>
@@ -23,31 +23,32 @@ const ResourceAttributeTable: React.FC<TableProps> = ({ headers, rows }) => {
           </tr>
         </thead>
         <tbody>
-        {rows.map((row, rowIdx) => {
-          const normalizedRow = row.length < headers.length
-            ? row.concat(Array(headers.length - row.length).fill('-'))
-            : row.slice(0, headers.length);
+          {rows.map((row, rowIdx) => {
+            const normalizedRow =
+              row.length < headers.length
+                ? row.concat(Array(headers.length - row.length).fill("-"))
+                : row.slice(0, headers.length);
 
-          return (
-            <tr key={rowIdx} className="text-left">
-              {normalizedRow.map((cell, cellIdx) => {
-                const raw = String(cell);
-                const isRequired = raw.startsWith('*');
-                const display = isRequired ? raw.slice(1) : raw;
+            return (
+              <tr key={rowIdx} className="text-left">
+                {normalizedRow.map((cell, cellIdx) => {
+                  const raw = String(cell);
+                  const isRequired = raw.startsWith("*");
+                  const display = isRequired ? raw.slice(1) : raw;
 
-                return (
-                  <td
-                    key={cellIdx}
-                    className={`border border-hairline dark:border-white/10 px-4 py-2 align-top break-words ${cellIdx === 0 ? 'w-1/2' : 'w-1/2'}`}
-                  >
-                    {isRequired && <Icon name="*" />}
-                    <span dangerouslySetInnerHTML={{ __html: display }} />
-                  </td>
-                );
-              })}
-            </tr>
-          );
-        })}
+                  return (
+                    <td
+                      key={cellIdx}
+                      className={`break-words align-top ${cellIdx === 0 ? "w-1/2" : "w-1/2"}`}
+                    >
+                      {isRequired && <Icon name="*" />}
+                      <span dangerouslySetInnerHTML={{ __html: display }} />
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

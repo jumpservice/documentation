@@ -1,5 +1,5 @@
-import React from 'react';
-import Icon from './icons';
+import React from "react";
+import Icon from "./icons";
 
 interface TableRowItem {
   content: string;
@@ -13,23 +13,28 @@ interface TableProps {
   title?: string;
 }
 
-const CompareVersionsDataTable: React.FC<TableProps> = ({ headers, rows, title }) => {
-  const resolvedRows = typeof rows === 'function' ? rows() : rows;
+const CompareVersionsDataTable: React.FC<TableProps> = ({
+  headers,
+  rows,
+  title,
+}) => {
+  const resolvedRows = typeof rows === "function" ? rows() : rows;
 
   return (
-    <div className="overflow-x-auto text-[14px] mt-10 mb-16">
-
+    <div className="mb-16 mt-10 overflow-x-auto text-[14px]">
       {title && (
-        <div className="text-lg text-center font-semibold mb-5"> {title} </div>
+        <div className="mb-5 text-center text-lg font-bold text-ink dark:text-white">
+          {title}
+        </div>
       )}
 
-      <table className="min-w-full table-auto border-collapse rounded-lg">
+      <table className="min-w-full table-auto border-collapse">
         <thead>
-          <tr className="text-center text-md font-semibold text-ink dark:text-white">
+          <tr>
             {headers.map((header, index) => (
               <th
                 key={index}
-                className={`whitespace-nowrap py-3 pl-0 pr-4 border-b border-hairline dark:border-white/10 font-semibold ${index === 0 ? 'text-left' : 'text-center'}`}
+                className={`whitespace-nowrap ${index === 0 ? "text-left" : "text-center"}`}
               >
                 {header}
               </th>
@@ -37,17 +42,16 @@ const CompareVersionsDataTable: React.FC<TableProps> = ({ headers, rows, title }
           </tr>
         </thead>
         <tbody>
-        {resolvedRows.map((row, rowIndex) => (
-            <tr
-              key={rowIndex}
-              className=""
-            >
+          {resolvedRows.map((row, rowIndex) => (
+            <tr key={rowIndex} className="">
               {row.map((cell, cellIndex) => (
                 <td
                   key={cellIndex}
-                  className={`text-md text-slate dark:text-white/75 font-normal py-2 pl-0 pr-4 border-b border-hairline dark:border-white/10 ${cellIndex === 0 ? 'text-left w-[60%]' : 'text-center'}`}
+                  className={
+                    cellIndex === 0 ? "w-[60%] text-left" : "text-center"
+                  }
                 >
-                  { cell.content }
+                  {cell.content}
                 </td>
               ))}
             </tr>

@@ -20,7 +20,7 @@ const Steps = ({
       {React.Children.map(children, (child, index) => (
         <div className="mt-3 flex gap-3">
           <div
-            className={`flex flex-shrink-0 select-none items-center justify-center rounded-full bg-brand-soft font-semibold text-brand-dark dark:bg-teal-mid dark:text-brand-light ${stepIndexClassMapper[stepLevel]}`}
+            className={`flex flex-shrink-0 select-none items-center justify-center rounded-full border border-hairline bg-brand-soft font-bold text-brand-dark dark:border-white/10 dark:bg-brand-light/10 dark:text-brand-light ${stepIndexClassMapper[stepLevel]}`}
           >
             {index + 1}
           </div>
