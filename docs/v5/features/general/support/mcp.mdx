@@ -31,15 +31,15 @@ runs on the asset through the same protocol components used by other sessions.
 
 ## Administrator setup
 
-Open **System Settings > AI Assistant > Agent / MCP**.
+Open **System Settings > AI copilot > Agent / MCP**.
 
 | Field                                   | Description                                                                                                                                                                                          |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Enable MCP access**                   | Turns MCP access on or off. When disabled, KoKo stops accepting new MCP requests; operations already accepted finish and their audit records are delivered.                                          |
+| **Enable MCP**                          | Turns MCP access on or off. When disabled, KoKo stops accepting new MCP requests; operations already accepted finish and their audit records are delivered.                                          |
 | **MCP access URL**                      | Full external HTTP or HTTPS URL that clients can reach, usually the site address followed by `/koko/mcp`. Do not include credentials, a query string, or a fragment. Disable MCP before clearing it. |
 | **Allow automatic client registration** | Lets new clients register themselves before the user signs in and authorizes access. Disabling this stops new registrations without revoking existing authorizations.                                |
 
-When you enable MCP while the URL is blank, the dialog uses the current site
+When you enable MCP while the URL is blank, JumpServer uses the current site
 address followed by `/koko/mcp`. If KoKo or the proxy uses a custom external
 path, enter the actual URL instead. KoKo checks for configuration changes every
 60 seconds, so allow up to a minute for a change to take effect.
@@ -80,6 +80,8 @@ data directory; keep that directory on persistent storage and include it in
 backups. For the full list, see the KoKo configuration file delivered with the
 release.
 
+![Figure 1: Agent / MCP settings under System Settings > AI copilot with MCP access and automatic client registration.](/images/v5/jumpserver/v5_mcp_settings_01.png)
+
 ## User connection
 
 Each user connects their own agent client. Open **Personal Settings > Agent /
@@ -102,6 +104,8 @@ The Connection guide provides ready-to-run Codex commands. If the client does
 not support automatic registration, ask an administrator to confirm that both
 MCP access and automatic client registration are enabled, or consult the
 connection guide for manual client setup.
+
+![Figure 2: MCP connection guide with the MCP access URL, agent setup instruction, and Codex commands.](/images/v5/jumpserver/v5_mcp_connection_guide_01.png)
 
 ### My clients
 
@@ -232,8 +236,6 @@ client registration is revoked.
 Do not paste asset passwords, private keys, or authorization tokens into an
 agent conversation. Use JumpServer's browser authorization and personal
 credential dialogs instead.
-
-> **Screenshot needed:** Add English screenshots of **System Settings > AI Assistant > Agent / MCP** and **Personal Settings > Agent / MCP → Connection guide** in JumpServer v5.3.0, and save them as `/images/v5/jumpserver/v5_mcp_settings_01.png` and `/images/v5/jumpserver/v5_mcp_connection_guide_01.png`.
 
 ## Version history
 
