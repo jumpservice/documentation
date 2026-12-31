@@ -168,7 +168,7 @@ export default function Footer() {
               Open-source privileged access management platform
             </p>
             <p className="mt-2 text-[13px] leading-[1.6] text-hero-text/60">
-              500,000+ deployments · 30k+ GitHub Stars
+              800k+ deployments · 30k+ GitHub Stars
             </p>
 
             <div className="mt-6 flex items-center gap-2.5">
