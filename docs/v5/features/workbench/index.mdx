@@ -1,34 +1,63 @@
 ---
 title: "Workbench Overview"
-description: "The Workbench landing page, with recent sessions, pending approvals, your profile, and recent login activity."
+description: "The Workbench landing page, with recent sessions, pending approvals, account security, your profile, and recent login activity."
 ---
 
 # Workbench Overview
 
 **Overview** is the default page of the Workbench. It collects the information a
 user usually needs after signing in: the assets connected most recently, the
-tickets waiting for approval, the current profile, and recent login activity. Use
-it as a shortcut back into daily work instead of browsing the whole menu.
+tickets waiting for approval, an account security summary, the current profile,
+and recent login activity. Use it as a shortcut back into daily work instead of
+browsing the whole menu.
 
 Normal users land on the Workbench after signing in. Administrators start in the
 Console and can switch to the Workbench from the workspace switcher in the
 top-left corner.
 
-![Figure 1: The Workbench Overview page](/images/v5/jumpserver/workbench_overview.png)
+> **Screenshot needed:** Add an English screenshot of the JumpServer v5.3.0 Workbench Overview including the **Account security overview** card, and save it as `/images/v5/jumpserver/v5_workbench_overview_01.png`.
 
 ## What the page contains
 
-| Area            | What it shows                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| Recent sessions | The last asset connections, newest first, with asset, account, remote address, and protocol        |
-| Assigned        | Tickets with you as a handler and a pending state, with title, user, type, ticket status, and date |
-| Your profile    | Username, email address, and the date of the current session's login                               |
-| Recent login    | The last sign-in records, with login city and login date                                           |
-| Announcement    | A message published by an administrator in Feature Settings                                        |
+| Area                      | What it shows                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| Recent sessions           | The last asset connections, newest first, with asset, account, remote address, and protocol        |
+| Assigned                  | Tickets with you as a handler and a pending state, with title, user, type, ticket status, and date |
+| Account security overview | Signed-in sessions, online asset sessions, and counts of your platform credentials and keys        |
+| Your profile              | Username, email address, and the date of the current session's login                               |
+| Recent login              | The last sign-in records, with login city and login date                                           |
+| Announcement              | A message published by an administrator in Feature Settings                                        |
 
 The **Assigned** card is only shown when the Tickets feature is
 licensed and the current account has ticket permissions. The **Announcement**
 banner only appears after an administrator enables announcements.
+
+## Account security overview
+
+<VersionBadge version="5.3.0" kind="new" />
+
+The **Account security overview** card brings your personal credentials and
+active sessions into one place.
+
+- **Signed-in sessions** shows the number of active web sessions and how many
+  are the current session versus other sessions.
+- **Online asset sessions** shows active asset connections in the current
+  organization, or across accessible organizations when you switch the
+  organization scope.
+- **Platform credentials** lists the counts for enabled access keys, valid
+  unused temporary passwords, reusable connection tokens, enabled SSH keys,
+  enabled passkeys, and unexpired OAuth2 access tokens. Select a row to open the
+  related page when you have permission to manage it.
+- If enabled access keys have been unused for longer than the configured period,
+  the card shows a warning with a link to review them.
+- Use the refresh action to reload the summary. If a source is temporarily
+  unavailable, the card shows **Data unavailable** and you can retry.
+
+The summary follows your permissions and the current organization scope.
+Review unused credentials and active sessions regularly, and remove credentials
+you no longer use. Administrators and auditors can audit credentials across
+users under **Audits > User credentials**; see
+[User Credentials](/features/audits/user-credentials).
 
 ## Open the Workbench
 
@@ -102,3 +131,9 @@ has been published. See [Feature Settings](/features/system-settings/general/fea
   lists and approvals are also available on the [Related to
   me](/features/workbench/tickets/awaiting-approval) page.
 </Alert>
+
+## Version history
+
+| Version | Change                                                                                                                                        |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added the **Account security overview** card with session and credential counts, unused access-key warnings, and links to manage credentials. |

@@ -1,0 +1,150 @@
+---
+title: "Scheduled Reports"
+description: "Configure PDF audit report subscriptions that email a report link on a schedule, and manage existing report email schedules."
+---
+
+# Scheduled Reports
+
+<VersionBadge version="5.3.0" kind="new" />
+
+<Alert type="xpack">
+  Scheduled PDF audit reports and report subscriptions require JumpServer
+  Enterprise Edition.
+</Alert>
+
+**Scheduled Reports** let an auditor configure a report once and have JumpServer
+email a link to that report on a recurring schedule. Recipients sign in to
+JumpServer to view the report, so it is protected by the same permissions as an
+on-demand report. Use subscriptions for recurring compliance reviews instead of
+exporting and sending the PDF manually each period.
+
+## Before you begin
+
+- A valid Enterprise Edition license.
+- An audit role with permission to view the selected report type.
+- The recipients must have a JumpServer account and permission to view the
+  report. Adding a recipient to a subscription does not grant report access.
+- The email service must be configured under
+  [System Settings > Notifications](/features/system-settings/general/notifications).
+
+## Create a scheduled report
+
+<Steps>
+  <div>
+    Open **Audits > Audit reports > Report overview** and select a report tab:
+    **Audit overview**, **Activity**, **Security events**, **Assets & accounts**,
+    or **Account operations**.
+  </div>
+  <div>Select **New report** to open **Configure audit report**.</div>
+  <div>
+    Choose the **Report topic**, enter a **Report title**, set the **Reporting
+    period**, select and order the chapters, and optionally edit the
+    conclusions. Under **Header and branding**, set the report header and
+    whether to show the system logo.
+  </div>
+  <div>
+    Select **Preview report** and review the document preview. If you change
+    the configuration, refresh the preview before continuing; exporting the PDF
+    refreshes it automatically.
+  </div>
+  <div>
+    Select **Send email**. Under **Delivery**, choose **Scheduled email**.
+  </div>
+  <div>
+    Choose up to 50 **Recipients**, enter the **Email subject** and optional
+    **Message**, and set the schedule with either an **Interval** in hours or a
+    **Crontab** expression. Entering one clears the other.
+  </div>
+  <div>
+    Review **Next delivery**, then select **Subscribe** to save the scheduled
+    report.
+  </div>
+</Steps>
+
+> **Screenshot needed:** Add an English screenshot of the **Send email** dialog with **Scheduled email** selected, showing Recipients, Email subject, Interval, Crontab, and Next delivery, and save it as `/images/v5/jumpserver/v5_audit_report_scheduled_email_01.png`.
+
+### Delivery options
+
+| Option              | Behavior                                                                                                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Send now**        | Sends the current report as a PDF attachment immediately. This option is available from **Send email** but does not create a schedule.                                                    |
+| **Scheduled email** | Sends an email containing a link to the report instead of a PDF attachment. Recipients sign in and must have permission to view the report. The subscription is saved with **Subscribe**. |
+
+The email form contains these fields:
+
+| Field             | Description                                                                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Recipients**    | Users who receive the email. Select up to 50 recipients. They must already have email addresses in JumpServer.                                                                   |
+| **Email subject** | Required subject, up to 160 characters. See [Send email](#send-email).                                                                                                           |
+| **Message**       | Optional message in the email body, up to 4,000 characters. Defaults to the standard report email text.                                                                          |
+| **Interval**      | Run every specified number of hours. Entering an interval clears the crontab.                                                                                                    |
+| **Crontab**       | Five-field Linux crontab expression (`minute hour day month weekday`), for example `0 9 1 * *` for 09:00 on the first day of each month. Entering a crontab clears the interval. |
+| **Next delivery** | Preview of the next send time and time zone for the current schedule. The schedule is validated before **Subscribe** is enabled.                                                 |
+
+## Manage report subscriptions
+
+Open **Audits > Audit reports > Scheduled email** to see the **Report
+subscriptions** list. The list supports search, refresh, column settings,
+selection, and deletion.
+
+| Column            | Description                                                                      |
+| ----------------- | -------------------------------------------------------------------------------- |
+| **Email subject** | Subject of the scheduled email. Open it to view or edit the report and schedule. |
+| **Recipients**    | Users who receive the scheduled email.                                           |
+| **Schedule**      | Interval or readable description of the crontab schedule.                        |
+| **Next delivery** | Next scheduled send time.                                                        |
+| **Last delivery** | Time of the most recent send attempt.                                            |
+| **Status**        | Last delivery result: **Success**, **Failed**, **Running**, or **Not executed**. |
+| **Actions**       | Edit or delete the subscription.                                                 |
+
+> **Screenshot needed:** Add an English screenshot of the **Report subscriptions** list in JumpServer v5.3.0 showing Email subject, Recipients, Schedule, Next delivery, Last delivery, and Status, and save it as `/images/v5/jumpserver/v5_audit_report_subscriptions_01.png`.
+
+Selecting **Edit** opens the same configuration and email dialog with the
+subscription's saved settings. Saving updates the subscription and returns you
+to the list. Deleting a subscription removes the schedule; it does not delete
+report data or past audit records.
+
+## Send email
+
+The **Send email** dialog is also available when you configure an on-demand
+report. Its **Delivery** field controls whether the email is sent immediately or
+saved as a schedule:
+
+1. Select **Send now** to email the PDF attachment to the selected recipients.
+   The dialog shows the PDF attachment name and the **Send** button queues the
+   email.
+2. Select **Scheduled email** to create a recurring subscription. The dialog
+   hides the PDF attachment and shows the report-link notice, schedule fields,
+   and **Next delivery** preview. The **Subscribe** button saves the schedule.
+
+The email recipient selector lists users with their email address and active
+status. Confirm that each recipient has a current email address before
+subscribing.
+
+## Notes
+
+- A scheduled email contains a link to the report, not a PDF attachment.
+  Recipients must sign in and have permission to view that report.
+- A subscription schedule is valid only when an interval or crontab is present.
+  Use the **Next delivery** preview to confirm the interpretation of the
+  crontab and the reporting period before subscribing.
+- Confirm that SMTP notifications are configured and that the JumpServer
+  scheduler services are running. See
+  [System tasks](/features/system-settings/infrastructure/system-tasks).
+- The PDF export tools load on demand. The first PDF export or preview may take
+  longer while the tools are loaded.
+
+## Version history
+
+| Version | Change                                                                                                     |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added scheduled PDF audit reports, report subscriptions, report-link emails, and email the current report. |
+
+## Related topics
+
+- [Reports Overview](/features/audits/reports/)
+- [Account Reports](/features/audits/reports/account-reports)
+- [User Reports](/features/audits/reports/user-reports)
+- [Asset Reports](/features/audits/reports/asset-reports)
+- [Notifications](/features/system-settings/general/notifications)
+- [System tasks](/features/system-settings/infrastructure/system-tasks)

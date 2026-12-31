@@ -7,7 +7,7 @@ description: "Review live and completed sessions opened with PAM-managed account
 
 Account Sessions lists the connections that were opened with accounts managed in PAM. Use it to see which privileged accounts are in use right now, and to review how they were used after a session ends.
 
-This page is separate from [Asset Sessions](/features/audits/sessions/asset-sessions): account sessions focus on the account side of the connection, while asset sessions describe the user-to-asset connection from the audit point of view.
+This page is separate from [Session Records](/features/audits/sessions/asset-sessions): account sessions focus on the account side of the connection, while asset sessions describe the user-to-asset connection from the audit point of view.
 
 ## Overview
 
@@ -26,12 +26,12 @@ The **Online sessions** tab shows the active PAM account sessions. When nothing 
 
 Row actions depend on your permissions and on the protocol of the session:
 
-| Action | Effect |
-| --- | --- |
-| **Monitor** | Opens the live monitor view for the session so that an authorized operator can watch it. |
-| **Pause** | Locks the session, keeping the connection open but preventing input. |
-| **Resume** | Unlocks a paused session. |
-| **Terminate** | Ends the session. The termination is asynchronous, so refresh after a short delay. |
+| Action        | Effect                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| **Monitor**   | Opens the live monitor view for the session so that an authorized operator can watch it. |
+| **Pause**     | Locks the session, keeping the connection open but preventing input.                     |
+| **Resume**    | Unlocks a paused session.                                                                |
+| **Terminate** | Ends the session. The termination is asynchronous, so refresh after a short delay.       |
 
 Termination and monitoring are privilege-sensitive. Grant them only to roles that are expected to intervene in live privileged sessions.
 
@@ -49,7 +49,9 @@ Recording availability depends on the session protocol and the storage configure
 ![Figure 2: Historical account session records with replay actions](/images/v5/jumpserver/v5_pam_account_sessions_history_01.png)
 
 <Alert type="note">
-Session visibility follows organization and permission rules. If a session is missing, confirm the current organization and check that your role can view account sessions.
+  Session visibility follows organization and permission rules. If a session is
+  missing, confirm the current organization and check that your role can view
+  account sessions.
 </Alert>
 
-For the user-side session audit, including command records and file transfers, continue with [Asset Sessions](/features/audits/sessions/asset-sessions) and [Session Commands](/features/audits/sessions/session-commands).
+For the user-side session audit, including command records and file transfers, continue with [Session Records](/features/audits/sessions/asset-sessions) and [Command Records](/features/audits/sessions/session-commands).

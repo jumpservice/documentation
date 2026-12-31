@@ -57,13 +57,37 @@ The settings are deployment configuration in
 | `SYSLOG_ENABLE`   | Enables log forwarding | Set to `true`. Forwarding does not start while the value is missing or false.                                                |
 | `SYSLOG_ADDR`     | Syslog server address  | Use `<address>:<port>`, for example `10.1.12.116:514`. The address can be an IP address or a host name.                      |
 | `SYSLOG_FACILITY` | Syslog facility        | Facility attached to the forwarded messages, for example `local2`. Match the facility that your collector routes and stores. |
-| `SYSLOG_SOCKTYPE` | Socket type            | Transport used to send messages. The accepted values are not documented; match the transport that your collector listens on. |
+| `SYSLOG_SOCKTYPE` | Socket type            | `1` for TCP or `2` for UDP (the default). When `SYSLOG_USE_SSL=true`, TLS uses TCP regardless of this value.                 |
 
-<Alert type="note">
-  **Pending confirmation:** the accepted values of `SYSLOG_SOCKTYPE`, whether
-  transport security (TLS/RELP) is supported, and whether every component honors
-  the deployment Syslog settings. Do not assume that the stream is encrypted.
-</Alert>
+## Enable TLS for Syslog
+
+<VersionBadge version="5.3.0" kind="new" />
+
+Set `SYSLOG_USE_SSL=true` to encrypt audit logs sent to Syslog over TLS over
+TCP. The address normally uses the collector's TLS port, such as `6514`.
+
+```text
+SYSLOG_ENABLE=true
+SYSLOG_ADDR=10.1.12.116:6514
+SYSLOG_FACILITY=local2
+SYSLOG_USE_SSL=true
+SYSLOG_SSL_VERIFY=true
+SYSLOG_SSL_CA=/opt/jumpserver/config/certs/syslog_ca.crt
+SYSLOG_TIMEOUT=3
+```
+
+| Setting                                | Description                                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `SYSLOG_USE_SSL`                       | Enables TLS over TCP. Default `false`.                                                                             |
+| `SYSLOG_SSL_VERIFY`                    | Verifies the collector certificate and host name. Default `true`; keep it enabled in production.                   |
+| `SYSLOG_SSL_CA`                        | CA certificate used to verify the collector. Default: `config/certs/syslog_ca.crt` under the JumpServer directory. |
+| `SYSLOG_SSL_CERT` and `SYSLOG_SSL_KEY` | Optional client certificate and key for mutual TLS. `SYSLOG_SSL_KEY` requires `SYSLOG_SSL_CERT`.                   |
+| `SYSLOG_SSL_SERVER_HOSTNAME`           | Host name checked against the collector certificate. Leave empty to use the host name in `SYSLOG_ADDR`.            |
+| `SYSLOG_TIMEOUT`                       | Connection timeout in seconds; must be positive. Default `3`.                                                      |
+
+TLS is not available with UDP. Do not expose a UDP collector to untrusted
+networks, and do not assume that a TLS terminator in front of a plain Syslog
+stream authenticates the forwarded messages.
 
 ## Enable forwarding
 
@@ -230,14 +254,15 @@ level, not per component.
 
 ## Transport security
 
-The documented example uses UDP on port `514`, and `SYSLOG_SOCKTYPE` selects the
-transport. TLS and RELP are not documented, and the message body is plain JSON.
-If encrypted transport is a requirement, raise it with the vendor before the
-integration is planned.
+By default, the documented example uses UDP on port `514` with a plain JSON
+message body. Set `SYSLOG_USE_SSL=true` to send logs over TLS over TCP; configure
+the CA, verification, optional client certificate, and timeout as described in
+[Enable TLS for Syslog](#enable-tls-for-syslog). RELP is not part of the
+documented options.
 
-Do not expose the collector to untrusted networks, and do not put a TLS terminator
-in front of a plain Syslog stream and assume that the forwarded messages are
-authenticated.
+Do not expose an unencrypted collector to untrusted networks, and do not put a
+TLS terminator in front of a plain Syslog stream and assume that the forwarded
+messages are authenticated.
 
 ## Multi-node aggregation
 

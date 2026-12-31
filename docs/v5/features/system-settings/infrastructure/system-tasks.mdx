@@ -72,6 +72,12 @@ Celery logs are consolidated into a single window with separate tabs. Switch
 between the tabs to read the logs of different tasks instead of opening one
 window per task.
 
+<VersionBadge version="5.3.0" kind="changed" />
+
+Starting in v5.3.0, background workers are no longer deployed as a separate
+standalone Celery container. The **Celery logs** view and the **Monitoring** page
+remain the places to read task logs and inspect worker and queue state.
+
 ### Manage task execution
 
 <VersionBadge version="5.2.0" kind="new" />
@@ -81,6 +87,14 @@ an eligible running task when it must stop. For current worker and queue state,
 see [Monitoring](#monitoring). Terminating a running task
 can leave part of its work unfinished; review the task log and rerun the task if
 needed.
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+Task controls cover queues reported by the v5.3.0 workers, and legacy automation
+tasks that run beyond their allowed time are timed out rather than remaining
+stuck indefinitely. If a run still reports as queued while workers are online,
+confirm the broker connection and which queues the workers subscribe to under
+**Monitoring**.
 
 ## Monitoring
 
@@ -152,8 +166,9 @@ when audit requirements demand it.
 
 ## Version history
 
-| Version | Change                                                                                       |
-| ------- | -------------------------------------------------------------------------------------------- |
-| v5.2.0  | Added the Monitoring page with worker, queue, and worker-task status.                        |
-| v5.2.0  | Added queues and worker visibility, pending-task cancellation, and running-task termination. |
-| v5.1.0  | Consolidated Celery logs into one window with separate tabs.                                 |
+| Version | Change                                                                                                                                                          |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Removed the standalone Celery container, improved worker and queue reporting and task termination, and added timeouts for long-running legacy automation tasks. |
+| v5.2.0  | Added the Monitoring page with worker, queue, and worker-task status.                                                                                           |
+| v5.2.0  | Added queues and worker visibility, pending-task cancellation, and running-task termination.                                                                    |
+| v5.1.0  | Consolidated Celery logs into one window with separate tabs.                                                                                                    |

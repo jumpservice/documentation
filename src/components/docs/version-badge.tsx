@@ -17,13 +17,13 @@ const labels: Record<VersionBadgeKind, string> = {
 };
 
 const styles: Record<VersionBadgeKind, string> = {
-  new: "border-primary/40 bg-primary/10 text-primary-deep dark:border-brand-light/40 dark:bg-brand-light/10 dark:text-brand-light",
+  new: "border-hairline bg-primary-soft text-primary-deep dark:border-brand-light/20 dark:bg-brand-light/10 dark:text-brand-light",
   changed:
-    "border-accent-blue/30 bg-accent-blue/10 text-accent-blue dark:border-accent-blue/50 dark:bg-accent-blue/20 dark:text-white/80",
+    "border-hairline bg-primary-soft text-primary-deep dark:border-brand-light/20 dark:bg-brand-light/10 dark:text-brand-light",
   deprecated:
-    "border-accent-orange/40 bg-accent-orange/10 text-accent-orange dark:border-accent-orange/50 dark:bg-accent-orange/15 dark:text-accent-orange",
+    "border-hairline bg-surface text-steel dark:border-white/10 dark:bg-white/5 dark:text-white/60",
   removed:
-    "border-[#C2413A]/40 bg-[#C2413A]/10 text-[#C2413A] dark:border-[#F0A19C]/50 dark:bg-[#C2413A]/20 dark:text-[#F0A19C]",
+    "border-hairline bg-surface text-steel dark:border-white/10 dark:bg-white/5 dark:text-white/60",
 };
 
 const normalizeVersion = (version: string) =>
@@ -40,7 +40,7 @@ export default function VersionBadge({
   return (
     <span
       className={cn(
-        "my-1 inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 align-middle text-[11px] font-semibold leading-5 tracking-[0.02em]",
+        "my-1 inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 align-middle text-xs font-bold tabular-nums leading-5",
         styles[kind],
       )}
     >

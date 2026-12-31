@@ -11,6 +11,12 @@ happens; the default is to reject the command. Filters can target all users,
 specific users, or users matched by attributes, and can be limited to particular
 assets and accounts.
 
+<VersionBadge version="5.3.0" kind="changed" />
+
+Command filtering applies to SSH, Telnet, and WinRM terminal commands, and to
+managed database CLI sessions (SQL databases, Redis, and MongoDB). The same
+command group and filter resources control these sessions.
+
 Open the page from **Console > ACLs > Command Filter**.
 
 ![Figure 1: Command Filter page with the Command Filters and Command Groups tabs.](/images/v5/jumpserver/v5_admin_acls_03.png)
@@ -125,18 +131,61 @@ Before you begin:
 
 Commands rejected by a filter are not executed on the asset. Review them,
 together with commands that were allowed, in
-[Session Commands](/features/audits/sessions/session-commands). When a rule uses
+[Command Records](/features/audits/sessions/session-commands). When a rule uses
 review or another approval action, the request appears in the ticket workflow.
+
+## Managed database CLI sessions
+
+<VersionBadge version="5.3.0" kind="new" />
+
+Database CLI sessions in the Web Terminal (SQL databases, Redis, and MongoDB)
+now evaluate command filters before each statement or command is sent to the
+database. KoKo parses the submitted SQL or database command, matches the
+configured command groups, and applies the filter's action:
+
+- **Accept**: the statement executes and is recorded.
+- **Warning**: the warning is shown and the statement is recorded with its risk
+  level.
+- **Reject**: the statement is not sent to the database; the refusal and the
+  submitted command are recorded.
+- **Review** or another approval action: execution waits for the related command
+  review ticket. Cancelling the review does not close the database session.
+
+Database commands and their outcomes appear in
+[Command Records](/features/audits/sessions/session-commands) with the user,
+asset, account, session, and risk level. Database credentials and TLS keys
+remain in KoKo's in-memory configuration; they are not written to the session
+working directory.
+
+## Shell wrappers and nested commands
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+For SSH host sessions on Linux, Unix, and macOS platforms, command filters parse
+the submitted shell input and match each command in it. This includes commands
+inside `sh -c`, `bash -c`, and `dash -c` invocations, nested command
+substitutions, and common wrapper commands. A restricted command inside a
+wrapper is detected as if it were submitted directly, and the strongest matching
+action governs the submission.
+
+Complex runtime-generated commands still fall back to matching the complete
+invocation text, so write regex rules for the actual command text when a
+wrapper constructs the command dynamically. Shell parsing is not applied to
+Windows or network-device platforms or to interactive programs that read raw
+keystrokes after the command starts; use [Command
+Review](/features/workbench/tickets/ticket-flow) and session auditing as
+additional controls where needed.
 
 ## Version history
 
-| Version | Change |
-| --- | --- |
-| v5.1.0 | Added AI-assisted drafting and conversational creation for command filter rules. |
+| Version | Change                                                                                                                                                                             |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Applied command filtering, review, and auditing to managed database CLI sessions (SQL, Redis, MongoDB), and matched SSH command ACLs against shell wrapper and nested invocations. |
+| v5.1.0  | Added AI-assisted drafting and conversational creation for command filter rules.                                                                                                   |
 
 ## Related topics
 
 - [ACLs](/features/console/policies/acls/)
 - [Asset Connect](/features/console/policies/acls/asset-connect)
-- [Session Commands](/features/audits/sessions/session-commands)
+- [Command Records](/features/audits/sessions/session-commands)
 - [Authorizations](/features/console/policies/authorizations)

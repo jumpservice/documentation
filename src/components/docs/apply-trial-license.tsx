@@ -4,16 +4,18 @@ import Icon from "./icons";
 const ApplyTrialLicense = ({ showBorder = true }) => {
   return (
     <div
-      className={`my-5 flex flex-col gap-3 rounded-lg bg-surface-feature p-4 dark:bg-teal-mid/30 sm:flex-row sm:items-center sm:justify-between ${
-        showBorder ? "border border-primary/40" : ""
+      className={`jms-card-accent my-5 flex flex-col gap-4 overflow-hidden bg-canvas px-5 py-4 shadow-elev-1 dark:bg-teal-deep sm:flex-row sm:items-center sm:justify-between ${
+        showBorder
+          ? "rounded-[12px] border border-hairline dark:border-white/10"
+          : ""
       }`}
     >
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="mt-0.5 shrink-0 text-primary">
+      <div className="flex min-w-0 items-start gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-primary-soft text-primary-deep dark:border-white/10 dark:bg-brand-light/10 dark:text-brand-light">
           <Icon name="xpack" />
         </span>
-        <div className="text-sm leading-6 text-slate dark:text-white/75">
-          <p className="!m-0 font-semibold text-ink dark:text-white">
+        <div className="text-sm leading-[1.7] text-slate dark:text-white/75">
+          <p className="!m-0 text-[15px] font-bold text-ink dark:text-white">
             Try JumpServer Enterprise Edition free for 14 days
           </p>
           <p className="!m-0">
@@ -24,7 +26,7 @@ const ApplyTrialLicense = ({ showBorder = true }) => {
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <a
-          className="jms-btn jms-btn-primary !h-8 !px-3 !text-xs !leading-5 !text-white !no-underline hover:!text-white hover:!no-underline"
+          className="jms-btn jms-btn-primary"
           target="_blank"
           rel="noopener noreferrer"
           href="https://www.jumpserver.com/free-trial"
@@ -32,7 +34,7 @@ const ApplyTrialLicense = ({ showBorder = true }) => {
           Request free trial
         </a>
         <a
-          className="jms-btn jms-btn-secondary !h-8 !px-3 !text-xs !leading-5 !no-underline"
+          className="jms-btn jms-btn-secondary"
           target="_blank"
           rel="noopener noreferrer"
           href="https://www.jumpserver.com/contact"

@@ -1,87 +1,86 @@
 ---
 title: "Appearance"
-description: "Customize the login page title, theme, logos, login image, and footer to match your organization's brand."
+description: "Customize the product name, color theme, logos, site icon, sign-in illustration, and footer content for your deployment."
 ---
 
 # Appearance
 
 <Alert type="xpack">
-**Custom themes and logo replacement** require JumpServer Enterprise Edition. Community Edition uses the default branding.
+  **Custom themes and logo replacement** require JumpServer Enterprise Edition.
+  Community Edition uses the default branding.
 </Alert>
 
 Appearance changes the visual identity of this JumpServer deployment. The
-settings are instance-wide: title, theme, logos, the login illustration, and
-footer content are the same for every organization and every user.
+settings are instance-wide: product name, color theme, logos, site icon,
+sign-in illustration, and footer content are the same for every organization and
+every user.
 
-## Overview
-
-Every field on this page is optional. Empty fields keep the built-in value, and
-the **Restore** button returns the entire page to the default appearance.
-
-## Customize the appearance
+## Open Appearance
 
 <Steps>
 
 <div>
-<Nav name="system-settings" />
+  <Nav name="system-settings" />
 </div>
 
-<div>
-In the left menu, click **Appearance**.
-</div>
+<div>In the left menu, select **Appearance**.</div>
 
 <div>
-Update the basic, logo, image, and footer settings described below.
-</div>
-
-<div>
-Click **Submit**.
-</div>
-
-<div>
-Reload the page to confirm the new title, logos, and login image.
+  Update the settings in the **General** and **Images** cards. Changes are saved
+  automatically; use **Reset to default** in a card header to undo that card's
+  changes.
 </div>
 
 </Steps>
 
 ![Figure 1: Appearance settings](/images/v5/jumpserver/v5_settings_appearance_main_01.png)
 
-## Field reference
+## General card
 
-| Field | Description |
-| --- | --- |
-| Login title | Title shown on the login page and in the browser tab of the sign-in flow. |
-| Theme | Color theme of the console. Available themes are Classic green (default), Chinese red, Deep black, Noble purple, and Technology blue. |
-| Wide logo on top | Logo shown in the upper-left corner of the console. Recommended size: 185 × 55 px. |
-| Small logo without text | Square icon shown in the web terminal. Recommended size: 82 × 82 px. |
-| Website icon | Browser tab icon (favicon). Recommended size: 16 × 16 px. |
-| Login image | Illustration shown to the right of the login form. Recommended size: 492 × 472 px. |
-| Footer content | Markdown text displayed at the bottom of the login page, commonly used for the registration number or legal notice. |
+| Field          | Description                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Product name   | Name shown on the sign-in page and in browser tabs. Leave blank to use the default name.                                                   |
+| Color theme    | Sets the colors of navigation menus, buttons, and links across the site. The selector lists the color themes available in this deployment. |
+| Footer content | Markdown text shown at the bottom of the sign-in page, commonly used for a copyright notice, registration number, or legal notice.         |
 
-Uploads accept JPG and PNG files. Images are stored by JumpServer and served
-from the same origin as the console, so no restart is required after saving.
+![Figure 2: Color theme selection](/images/v5/jumpserver/v5_settings_appearance_theme_01.png)
 
-![Figure 2: Theme selection](/images/v5/jumpserver/v5_settings_appearance_theme_01.png)
+## Images card
+
+| Field                | Description                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| Wide logo            | Logo shown at the top of the expanded sidebar. Recommended size: 185 × 55 px.                     |
+| Square logo          | Square logo shown in the collapsed sidebar and on the sign-in page. Recommended size: 82 × 82 px. |
+| Site icon            | Favicon shown next to the browser tab title. Recommended size: 16 × 16 px.                        |
+| Sign-in illustration | Illustration shown beside the sign-in form. Recommended size: 492 × 472 px.                       |
+
+Images accept PNG and JPEG files. Empty image fields use the built-in default
+image. Uploaded images are stored by JumpServer and served from the same origin
+as the console, so no restart is required after saving.
 
 ## Restore defaults
 
-<Steps>
-<div>
-Open the **Appearance** page.
-</div>
+<VersionBadge version="5.3.0" kind="changed" />
 
-<div>
-Click **Restore** at the bottom of the page.
-</div>
+Each card can be restored independently:
 
-<div>
-Confirm the prompt. The default title, theme, logos, login image, and footer are
-restored immediately.
-</div>
-</Steps>
+- **General** resets the product name, color theme, and footer content.
+- **Images** resets the wide logo, square logo, site icon, and sign-in
+  illustration.
+
+Select **Reset to default** in the header of the card you want to reset, then
+confirm. Only the settings in that card are reset to the built-in defaults; the
+other card keeps its current values. The reset cannot be undone.
 
 <Alert type="note">
-The theme choice affects the whole console. Individual display preferences, such
-as language and layout, are stored per user and are configured from
-[Preferences](/features/general/account/preferences).
+  The **Color theme** sets the palette for the console and authentication pages.
+  Each user can independently choose **Light**, **Dark**, or **Follow system**
+  from the avatar menu under **Theme**. See
+  [Preferences](/features/general/account/preferences#switch-the-console-color-mode).
 </Alert>
+
+## Version history
+
+| Version | Change                                                                                                                                         |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Reorganized Appearance into **General** and **Images** cards with card-level **Reset to default**, and renamed fields to match the new layout. |

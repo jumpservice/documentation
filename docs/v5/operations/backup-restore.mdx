@@ -1,34 +1,66 @@
 ---
 title: "Backup & Restore"
-description: "Back up and restore the JumpServer database and static files, and understand the constraints when moving data between environments."
+description: "Back up and restore the JumpServer database, configuration, certificates, and static files, and understand cross-environment restore constraints."
 ---
 
 # Backup & Restore
 
-JumpServer data is split into two parts:
+JumpServer data is split into three parts:
 
 - **Database data**: users, assets, accounts, authorizations, operation logs, and
   command records.
-- **Static files**: session recordings, uploaded files, system logs, certificates,
-  and component registration keys.
+- **Configuration and certificates**: the configuration directory,
+  `/opt/jumpserver/config`, including `config.txt` and the certificate
+  directories.
+- **Static files**: session recordings, uploaded files, system logs, and component
+  registration keys.
 
-Back up both parts together. A database-only backup restores the platform but
+Back up all three parts together. A database-only backup restores the platform but
 leaves recordings orphaned, and a static-file-only backup cannot be indexed
 without the matching database.
 
-## Back up the database
+## Back up the database and configuration
 
-Run the backup on any one node of the deployment:
+`./jmsctl.sh backup_db` backs up the database only. `./jmsctl.sh backup` copies
+`/opt/jumpserver/config/config.txt` to `VOLUME_DIR/db_backup` and then backs up the
+database. Neither command copies the certificate directories.
+
+Run `./jmsctl.sh backup` on any one node of the deployment when you need both the
+database dump and `config.txt`:
 
 ```sh
-./jmsctl.sh backup_db
+./jmsctl.sh backup
 ```
 
-The backup file and the active configuration are written to the persistence
-directory, `/data/jumpserver/db_backup` by default. The file name contains the
-version and timestamp, for example
+The database dump and the saved configuration are written to the persistence
+directory, `${VOLUME_DIR}/db_backup` (`/data/jumpserver/db_backup` by
+default). The database file name contains the database name, version, and
+timestamp, for example
 `jumpserver-v5.0.0-2026-10-28_10:00:00.dump` for PostgreSQL or the matching `.sql`
-file for MySQL and MariaDB.
+file for MySQL and MariaDB. Configuration backups use the same version and
+timestamp pattern, for example `config-v5.0.0-2026-10-28_10:00:00.conf`.
+
+## Back up configuration and certificates
+
+`./jmsctl.sh backup` saves only `config.txt`; it does not copy the rest of
+`/opt/jumpserver/config`. Back up the configuration directory separately to keep
+the runtime configuration and certificates together:
+
+```sh
+mkdir -p /backup/jumpserver
+rsync -a /opt/jumpserver/config/ /backup/jumpserver/config/
+```
+
+The key paths are:
+
+- `/opt/jumpserver/config/config.txt`: runtime configuration, including
+  database connections and secrets.
+- `/opt/jumpserver/config/certs`: certificates mounted into Core and KoKo.
+- `/opt/jumpserver/config/nginx/cert`: the Web SSL certificate and private
+  key.
+
+Certificates are stored under `/opt/jumpserver/config`, not under
+`VOLUME_DIR`, so a backup of `VOLUME_DIR` alone does not include them.
 
 ## Restore the database
 
@@ -52,8 +84,7 @@ Static files are stored under `VOLUME_DIR`, `/data/jumpserver` by default:
 ```sh
 ├── core/data/logs      # system logs
 ├── core/data/media     # session recordings and uploads
-├── core/data/certs     # certificates
-├── db_backup           # database backups and saved configuration
+├── db_backup           # database backups and config.txt snapshots
 ├── koko/data           # component logs and keys
 ├── nginx/data/logs     # web access logs
 ├── postgresql/data     # built-in PostgreSQL data files
@@ -82,7 +113,8 @@ database backup and the external storage snapshot from the same point in time.
 ## Restore checklist
 
 1. Confirm that the target version and database engine match the backup.
-2. Restore the files under `VOLUME_DIR` first.
+2. Restore `config.txt` and the certificate directories under
+   `/opt/jumpserver/config`, then restore the files under `VOLUME_DIR`.
 3. Restore the database with `./jmsctl.sh restore_db`.
 4. Start the services and check `./jmsctl.sh status` and `/api/health/`.
 5. Open an existing session recording and an account secret to confirm that the

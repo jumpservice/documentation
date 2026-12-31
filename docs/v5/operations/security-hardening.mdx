@@ -21,7 +21,9 @@ implement them.
   load balancer.
 - Restrict management access (`22`) to jump hosts and administrators.
 - Allow the protocol ports (`3389`, `3390`, `15900`, `9898`) only where the matching
-  component is used.
+  component is used. From v5.3.0, Magnus and NEC run inside the Razor image and
+  Chen, Kael, and Lion run inside KoKo; change firewall and monitoring checks that
+  address the former standalone containers. See [Network Ports](/operations/network-ports).
 
 See [Network Ports](/operations/network-ports) for the full list.
 
@@ -37,6 +39,9 @@ See [Network Ports](/operations/network-ports) for the full list.
   `REDIS_USE_SSL=True`. Put the CA file in the certificate directory configured
   for those settings and test the connection with the database client before
   restarting. See [Configuration](/operations/configuration).
+- Encrypt forwarded Syslog logs with `SYSLOG_USE_SSL=true` and keep
+  `SYSLOG_SSL_VERIFY=true`. See
+  [Log Forwarding & SIEM](/operations/siem-log-forwarding#enable-tls-for-syslog).
 
 ## Protect secrets
 
@@ -75,8 +80,28 @@ and rotated.
   assets, accounts, and protocols. Review expiring and disabled rules regularly.
 - Add ACLs on top of authorizations: command filters, login restrictions, connect
   method restrictions, and data masking for database sessions.
+- From v5.3.0, managed database CLI sessions enforce command filters and review
+  before execution. Use them to restrict SQL, Redis, and MongoDB operations; see
+  [Command Filter](/features/console/policies/acls/command-filter#managed-database-cli-sessions).
+- Restrict VirtualApp management to system roles only, and review who can modify
+  approval workflows, remote applications, and other privileged configuration.
 - Set a password policy and session timeout that match the organization's security
   policy.
+
+## Review outbound web access
+
+<VersionBadge version="5.3.0" kind="new" />
+
+The Web proxy used by the JumpServer Client built-in browser blocks loopback,
+link-local, multicast, broadcast, unspecified, and cloud metadata addresses, as
+well as JumpServer component addresses and service names. With no **Allowed
+sites** on a web asset, cross-origin traffic is limited to web ports and the
+asset origin's port. List explicit origins under **Allowed sites** when a site
+needs another origin or custom port.
+
+Review web assets that use permissive allowlists, and do not try to reach
+JumpServer administration interfaces through a web asset. See
+[Web Assets](/features/console/assets/web-assets#web-proxy-target-policy).
 
 ## Harden sessions and cookies
 
@@ -93,9 +118,11 @@ See [Configuration](/operations/configuration) for how to apply these values.
 ## Retain audit evidence
 
 - Forward component logs to a central Syslog server with the `SYSLOG_ENABLE`,
-  `SYSLOG_ADDR`, `SYSLOG_FACILITY`, and `SYSLOG_SOCKTYPE` settings, so logs
-  survive host loss. The payload is structured JSON; see
-  [Log Forwarding & SIEM](/operations/siem-log-forwarding).
+  `SYSLOG_ADDR`, `SYSLOG_FACILITY`, and `SYSLOG_SOCKTYPE` settings, and enable TLS
+  with `SYSLOG_USE_SSL=true` as described in
+  [Transport security](/operations/siem-log-forwarding#transport-security). The
+  payload is structured JSON; configure the certificate and collector side so logs
+  survive host loss and are protected in transit.
 - Keep recordings in object storage with retention that satisfies the audit policy,
   and protect that storage with its own access controls.
 - Review login logs, operation logs, and session records regularly in
@@ -105,10 +132,11 @@ See [Configuration](/operations/configuration) for how to apply these values.
 
 ## Version history
 
-| Version | Change                                                                                                          |
-| ------- | --------------------------------------------------------------------------------------------------------------- |
-| v5.1.1  | Added Access Token format validation with fallback compatibility for other Bearer Token authentication methods. |
-| v5.1.0  | Enabled HTTPS by default for OpenBao.                                                                           |
+| Version | Change                                                                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added Web proxy target blocking, managed database CLI command filtering, TLS for Syslog forwarding, and hardening notes for container consolidation. |
+| v5.1.1  | Added Access Token format validation with fallback compatibility for other Bearer Token authentication methods.                                      |
+| v5.1.0  | Enabled HTTPS by default for OpenBao.                                                                                                                |
 
 ## Related topics
 

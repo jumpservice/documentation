@@ -7,10 +7,11 @@ description: "Choose an asset type, protocol, and connection method in the Web T
 
 <Alert type="xpack">
   **Oracle, SQL Server, DB2, ClickHouse, Dameng, and OceanBase database assets**
-  require JumpServer Enterprise Edition. **Desktop database, RDP, VNC, and
-  VirtualApp methods** also require Enterprise Edition. Built-in Web Terminal
-  access, WebLite remote applications, and Community-supported database
-  platforms are included in Community Edition.
+  require JumpServer Enterprise Edition. **Desktop database, RDP, VNC, JumpVNC,
+  and VirtualApp methods** also require Enterprise Edition. Built-in Web
+  Terminal access, WebLite remote applications, and Community-supported database
+  platforms are included in Community Edition. Browser SVNC desktop access (Web
+  GUI) and the embedded SFTP side panel are included in Community Edition.
 </Alert>
 
 The Web Terminal connects to assets authorized for your account. A connection is
@@ -45,8 +46,8 @@ Client.
 
 | Asset type                      | Common platforms                                       | Supported protocols                                                                                             | Enterprise? |
 | ------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------- |
-| Host                            | Linux, Unix, macOS, BSD, AIX, Other                    | SSH, SFTP, Telnet, VNC, RDP                                                                                     | No          |
-| Windows host                    | Windows, Windows-TLS, Windows-RDP                      | RDP, SSH, SFTP, VNC, WinRM                                                                                      | No          |
+| Host                            | Linux, Unix, macOS, BSD, AIX, Other                    | SSH, SFTP, Telnet, VNC, RDP, SVNC (Linux only)                                                                  | No          |
+| Windows host                    | Windows, Windows-TLS, Windows-RDP                      | RDP, SSH, SFTP, VNC, WinRM, SVNC                                                                                | No          |
 | Network device                  | General, Cisco, Huawei, H3C, Switch, Router, Firewall  | SSH, Telnet, SFTP                                                                                               | No          |
 | Database (community platforms)  | MySQL, MariaDB, PostgreSQL, MongoDB, Redis             | `mysql`, `mariadb`, `postgresql`, `mongodb`, `redis`                                                            | No          |
 | Database (enterprise platforms) | Oracle, SQL Server, DB2, ClickHouse, Dameng, OceanBase | `oracle`, `sqlserver`, `db2`, `clickhouse`, `dameng`; OceanBase uses `mysql` with a MySQL or Oracle tenant mode | Yes         |
@@ -54,6 +55,9 @@ Client.
 | Web                             | Website                                                | HTTP, HTTPS                                                                                                     | No          |
 | Directory service               | General, Windows Active Directory                      | SSH, RDP, VNC, WinRM                                                                                            | No          |
 | Custom type                     | Administrator-defined                                  | Custom protocol                                                                                                 | Depends     |
+
+SVNC can be enabled only on Host platforms with the **Linux** or **Windows**
+type. Windows-TLS and Windows-RDP platforms do not support SVNC.
 
 ### Protocols and connection methods
 
@@ -70,6 +74,8 @@ Client.
 | RDP                                                    | Application: Remote Desktop                  | Yes         |
 | VNC                                                    | Built-in Remote Desktop                      | No          |
 | VNC                                                    | Application: VNC Client                      | Yes         |
+| SVNC                                                   | Web GUI                                      | No          |
+| SVNC                                                   | Application: JumpVNC                         | Yes         |
 | MySQL, MariaDB, PostgreSQL, MongoDB, Redis             | Built-in terminal or Database Workbench      | No          |
 | MySQL, MariaDB, PostgreSQL, MongoDB, Redis             | Application: DB Client or Connection Wizard  | Yes         |
 | MySQL, MariaDB, PostgreSQL, MongoDB, Redis             | Remote Application: DBX or Navicat           | Yes         |
@@ -90,12 +96,12 @@ and access control policies.
 Available methods depend on the asset protocol, enabled components, license, and
 the methods assigned to your account.
 
-| Method                  | Where the session runs                                                                                         | Common examples                                                                          | Requirements                                                                                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Built-in**            | In the browser, rendered by JumpServer                                                                         | Terminal, Web CLI, Database Workbench, Remote Desktop, VNC, File Manager, and Kubernetes | The component for the protocol is enabled; no local client is needed                            |
-| **Application**         | In a local application launched by JumpServer Client, or shown as connection details for **Connection Wizard** | SSH Client, SFTP Client, DB Client, Remote Desktop, VNC Client, and Connection Wizard    | JumpServer Client and local application path for direct launch; Connection Wizard needs neither |
-| **Remote Application**  | In a published application, in the browser or in JumpServer Client when the **Client** option is chosen        | DBX, Navicat, WebLite, and other published applications                                  | The application is published on a RemoteApp machine; the account is authorized                  |
-| **Virtual Application** | In a published Linux application, in the browser or in JumpServer Client when the **Client** option is chosen  | VirtualApp images published by the Panda application provider                            | VirtualApp is enabled, a provider is registered, and the application is published               |
+| Method                  | Where the session runs                                                                                         | Common examples                                                                                        | Requirements                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| **Built-in**            | In the browser, rendered by JumpServer                                                                         | Terminal, Web CLI, Database Workbench, Remote Desktop, VNC, SVNC Web GUI, File Manager, and Kubernetes | The component for the protocol is enabled; no local client is needed                            |
+| **Application**         | In a local application launched by JumpServer Client, or shown as connection details for **Connection Wizard** | SSH Client, SFTP Client, DB Client, Remote Desktop, VNC Client, JumpVNC, and Connection Wizard         | JumpServer Client and local application path for direct launch; Connection Wizard needs neither |
+| **Remote Application**  | In a published application, in the browser or in JumpServer Client when the **Client** option is chosen        | DBX, Navicat, WebLite, and other published applications                                                | The application is published on a RemoteApp machine; the account is authorized                  |
+| **Virtual Application** | In a published Linux application, in the browser or in JumpServer Client when the **Client** option is chosen  | VirtualApp images published by the Panda application provider                                          | VirtualApp is enabled, a provider is registered, and the application is published               |
 
 ### Built-in
 
@@ -156,6 +162,52 @@ open the published application in JumpServer Client instead. This is useful when
 the local application window, local input devices, or a client-only integration is
 required.
 
+## SVNC host desktop access
+
+<VersionBadge version="5.3.0" kind="new" />
+
+SVNC is the JumpVNC desktop protocol for Linux and Windows host assets. A user
+can open the host graphical desktop in the Web Terminal without installing a
+local plug-in. The desktop session and its file transfers are recorded and
+audited.
+
+### Before you connect
+
+- Enable **SVNC** on a Host platform whose type is **Linux** or **Windows**,
+  then enable the protocol on the asset. The default SVNC port is `5922`. The
+  **Local VNC port** setting (default `5900`) is the VNC port on the JumpVNC
+  agent loopback address.
+- Run the JumpVNC agent on the host and authorize a password account named
+  `vncuser` for the asset. SVNC accepts only an authorized `vncuser` password
+  account; other account names or non-password secrets are rejected.
+- Configure recording storage to replay desktop sessions. Configure file
+  retention if you need to download recorded file transfers.
+
+### Open a host desktop in the browser
+
+1. Select the host asset and choose the **SVNC** protocol.
+2. Choose the authorized `vncuser` password account.
+3. Choose **Web GUI** as the connection method and select **Connect**. The
+   desktop opens in the browser workspace.
+4. Work in the desktop as usual. File transfers made during the session are
+   audited, and the complete desktop session is recorded.
+
+### Open a host desktop with JumpVNC Viewer
+
+<Alert type="xpack">
+  **JumpVNC** is a native desktop method and requires JumpServer Enterprise
+  Edition and JumpVNC Viewer on the user's computer.
+</Alert>
+
+1. Select the SVNC asset and the authorized `vncuser` account.
+2. Choose **JumpVNC** as the connection method. The client downloads an `.svnc`
+   connection file and opens it with JumpVNC Viewer; the user does not enter
+   the desktop password manually.
+3. To keep the connection file reusable until it expires, select **Reusable
+   SVNC file** under **Advanced options** where the site allows reusable
+   connection tokens. Do not copy or share the `.svnc` file; it grants access
+   to the session until it expires.
+
 ## Database Workbench
 
 <VersionBadge version="5.2.0" kind="changed" />
@@ -168,6 +220,20 @@ browser:
 - Open relationship diagrams to understand table relationships.
 - Commit or roll back a transaction manually.
 - Search AI context by table name, column name, or comment.
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+Database Workbench in v5.3.0 adds:
+
+- **Run all SQL** (`Ctrl/⌘ + Shift + Enter`) to execute all statements in the
+  editor, in addition to running the current statement or selection.
+- Database tree search for databases, tables, and views. Database-name matches
+  appear first; object search covers the current database.
+- Saved SQL snippets that default to **Private**, can be shared with everyone
+  when saving, and can replace the SQL of an existing snippet after
+  confirmation.
+- Administrator monitoring and control of active Database Workbench sessions.
+  See [Session records](/features/audits/sessions/asset-sessions#pause-and-resume-sessions).
 
 Database Workbench availability depends on the asset platform and the enabled
 database component.
@@ -213,6 +279,13 @@ Sessions open as tabs in the session area.
   rename, vertical split, horizontal split, and close actions.
 - Use **New Connection** to reopen a recent asset, or **Transfer Center** to review
   file transfers.
+- While at least two sessions are open, hold `Ctrl` (`⌘` on macOS) to show the
+  number-key badge on each tab, then press `Ctrl/⌘ + 1`–`9` to switch sessions.
+- For Web RDP sessions, open the right panel and select **Virtual keyboard** to
+  enter special characters. Choose **Keyboard layout** to switch the on-screen
+  keyboard; in addition to the existing layouts it includes **Belgian French
+  (AZERTY)**. The site default is configured under **System Settings >
+  Terminal > Web Terminal**.
 
 ![Figure 2: Session tabs in the Web Terminal.](/images/v5/jumpserver/v5_user_wb_luna_16.png)
 
@@ -228,17 +301,18 @@ Sessions open as tabs in the session area.
 
 ## Version history
 
-| Version | Change                                                                                                                                                      |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| v5.2.0  | Refactored Database Workbench with a SQL editor, manual transaction control, result editing, paginated exports, execution plans, and relationship diagrams. |
-| v5.2.0  | Added DB2 database support in the Web Terminal and native client proxy.                                                                                     |
-| v5.2.0  | Added ClickHouse HTTP and Native protocol connectivity.                                                                                                     |
-| v5.2.0  | Added a single-endpoint proxy for Redis Cluster.                                                                                                            |
-| v5.2.0  | Added OceanBase MySQL-compatible and Oracle-compatible tenants.                                                                                             |
-| v5.2.0  | Added SQL Server domain account authentication with NTLMv2 or Kerberos.                                                                                     |
-| v5.1.0  | Added a summary view and quick-access actions for SQL execution plans.                                                                                      |
-| v5.1.0  | Added Windows PowerShell over WinRM.                                                                                                                        |
-| v5.1.0  | Added the Dameng Database Web CLI.                                                                                                                          |
+| Version | Change                                                                                                                                                                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Added SVNC host desktop access (browser Web GUI and native JumpVNC), Database Workbench Run all SQL, database tree search, private-by-default SQL snippets with sharing and replacement, and RDP keyboard layouts including Belgian French (AZERTY). |
+| v5.2.0  | Refactored Database Workbench with a SQL editor, manual transaction control, result editing, paginated exports, execution plans, and relationship diagrams.                                                                                          |
+| v5.2.0  | Added DB2 database support in the Web Terminal and native client proxy.                                                                                                                                                                              |
+| v5.2.0  | Added ClickHouse HTTP and Native protocol connectivity.                                                                                                                                                                                              |
+| v5.2.0  | Added a single-endpoint proxy for Redis Cluster.                                                                                                                                                                                                     |
+| v5.2.0  | Added OceanBase MySQL-compatible and Oracle-compatible tenants.                                                                                                                                                                                      |
+| v5.2.0  | Added SQL Server domain account authentication with NTLMv2 or Kerberos.                                                                                                                                                                              |
+| v5.1.0  | Added a summary view and quick-access actions for SQL execution plans.                                                                                                                                                                               |
+| v5.1.0  | Added Windows PowerShell over WinRM.                                                                                                                                                                                                                 |
+| v5.1.0  | Added the Dameng Database Web CLI.                                                                                                                                                                                                                   |
 
 ## Related topics
 

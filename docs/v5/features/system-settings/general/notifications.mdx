@@ -1,12 +1,14 @@
 ---
 title: "Notifications"
-description: "Configure the outgoing email service, SMS verification, and the recipients and channels used for platform alerts."
+description: "Configure outgoing email, SMS, message subscriptions, and platform announcements."
 ---
 
 # Notifications
 
 <Alert type="xpack">
-**Message templates and SMS notifications** require JumpServer Enterprise Edition. Email and Subscription notifications are included in Community Edition.
+  **Message templates and SMS notifications** require JumpServer Enterprise
+  Edition. Email and Subscription notifications are included in Community
+  Edition.
 </Alert>
 
 Notifications controls how JumpServer talks to users outside the console. It
@@ -18,12 +20,13 @@ who receives platform alerts.
 
 The page has separate tabs for each delivery channel:
 
-| Tab | Purpose |
-| --- | --- |
-| Email | Outgoing mail server used for account, authorization, and security messages. |
-| Msg Template | Custom message templates for email and in-site notifications. |
-| Message | SMS provider used for SMS verification codes and password recovery. |
+| Tab          | Purpose                                                                          |
+| ------------ | -------------------------------------------------------------------------------- |
+| Email        | Outgoing mail server used for account, authorization, and security messages.     |
+| Msg Template | Custom message templates for email and in-site notifications.                    |
+| SMS          | SMS provider used for SMS verification codes and password recovery.              |
 | Subscription | Message types, recipients, and delivery channels for platform monitoring alerts. |
+| Announcement | Platform-wide announcement banner shown to signed-in users.                      |
 
 ## Configure the email service
 
@@ -33,26 +36,22 @@ expiry, and security alerts all rely on it.
 <Steps>
 
 <div>
-<Nav name="system-settings" />
+  <Nav name="system-settings" />
+</div>
+
+<div>In the left menu, click **Notifications**.</div>
+
+<div>
+  Open the **Email** tab and enter the mail server settings described in the
+  field reference.
 </div>
 
 <div>
-In the left menu, click **Notifications**.
+  Enter a test address in **Recipient**, then run the email test to confirm that
+  the server accepts the configuration.
 </div>
 
-<div>
-Open the **Email** tab and enter the mail server settings described in the field
-reference.
-</div>
-
-<div>
-Enter a test address in **Recipient**, then run the email test to confirm that
-the server accepts the configuration.
-</div>
-
-<div>
-Click **Submit**.
-</div>
+<div>Click **Submit**.</div>
 
 </Steps>
 
@@ -60,18 +59,18 @@ Click **Submit**.
 
 ## Email field reference
 
-| Field | Description |
-| --- | --- |
-| Service | `SMTP` for a standard mail server, or `Microsoft Exchange Server`. |
-| Host | Host name or address of the mail server. |
-| Port | SMTP port, for example `465` for implicit TLS or `587` for STARTTLS. |
-| Account | User name used to authenticate to the mail server. |
-| Password | Password for the account. |
-| Sender | From address used in outgoing messages. Defaults to the account when empty. |
-| Use SSL | `None`, `SSL`, or `TLS`. Select the option that matches the server configuration. |
+| Field                    | Description                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| Service                  | `SMTP` for a standard mail server, or `Microsoft Exchange Server`.                           |
+| Host                     | Host name or address of the mail server.                                                     |
+| Port                     | SMTP port, for example `465` for implicit TLS or `587` for STARTTLS.                         |
+| Account                  | User name used to authenticate to the mail server.                                           |
+| Password                 | Password for the account.                                                                    |
+| Sender                   | From address used in outgoing messages. Defaults to the account when empty.                  |
+| Use SSL                  | `None`, `SSL`, or `TLS`. Select the option that matches the server configuration.            |
 | Certificate verification | Whether the server certificate is verified, and optionally a custom CA certificate to trust. |
-| Email template | Subject prefix and message content used for generated emails. |
-| Recipient | Test mailbox used by the email test only. |
+| Email template           | Subject prefix and message content used for generated emails.                                |
+| Recipient                | Test mailbox used by the email test only.                                                    |
 
 ## Configure SMS
 
@@ -81,13 +80,13 @@ Open the **Message** tab and enable SMS.
 </div>
 
 <div>
-Select the provider: Alibaba Cloud, Tencent Cloud, Huawei Cloud, CMPP v2.0, or a
-custom integration.
+  Select the provider: Alibaba Cloud, Tencent Cloud, Huawei Cloud, CMPP v2.0, or
+  a custom integration.
 </div>
 
 <div>
-Fill in the provider credentials and set the verification code length, then use
-the test button to send a message to your own number.
+  Fill in the provider credentials and set the verification code length, then
+  use the test button to send a message to your own number.
 </div>
 
 <div>
@@ -108,8 +107,23 @@ recipient** to choose the users who receive that type.
 
 ![Figure 2: Message subscription settings](/images/v5/jumpserver/v5_settings_notifications_subscription_01.png)
 
+## Configure announcements
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+The **Announcement** tab configures the banner shown to signed-in users. Enter
+the subject and message, and optionally set the display window and a
+more-information link. See [Announcements](/features/general/workspace/announcements)
+for the user-facing behavior.
+
 <Alert type="note">
-Submit the email configuration before testing. The email and SMS services are
-used by password recovery, so confirm the
-[Site URL](/features/system-settings/general/basic) is correct as well.
+  Submit the email configuration before testing. The email and SMS services are
+  used by password recovery, so confirm the [Site
+  URL](/features/system-settings/general/basic) is correct as well.
 </Alert>
+
+## Version history
+
+| Version | Change                                                                                  |
+| ------- | --------------------------------------------------------------------------------------- |
+| v5.3.0  | Moved announcement configuration into the **Announcement** tab under **Notifications**. |

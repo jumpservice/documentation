@@ -88,12 +88,18 @@ export default {
     // the legacy entries instead of treating the 404 page as duplicate content.
     const legacyTarget = LEGACY_REDIRECTS[normalizePath(pathname)];
     if (legacyTarget && legacyTarget !== pathname) {
-      const redirectUrl = new URL(url);
-      // Cloudflare can hand the worker an http:// request URL even when the
-      // visitor is on https, which would add a second hop to the redirect.
-      redirectUrl.protocol = "https:";
-      redirectUrl.pathname = legacyTarget;
-      return Response.redirect(redirectUrl.toString(), 301);
+      // Build the public canonical URL explicitly. On the custom domain,
+      // Response.redirect() derived from the incoming request produced an
+      // http:// Location even though the visitor connected over https.
+      // A fixed HTTPS origin also avoids an extra HTTP->HTTPS redirect hop.
+      const redirectUrl = new URL(
+        `${legacyTarget}${url.search}`,
+        "https://www.jumpserver.com",
+      );
+      return new Response(null, {
+        status: 301,
+        headers: { location: redirectUrl.toString() },
+      });
     }
 
     const assetPath =

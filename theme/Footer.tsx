@@ -13,7 +13,7 @@ type FooterLink = {
 };
 
 const linkClassName =
-  "text-sm text-white/60 transition-colors duration-200 hover:text-white";
+  "inline-block text-sm leading-[1.6] text-hero-text transition duration-200 hover:translate-x-[3px] hover:text-white";
 
 function FooterColumn({
   title,
@@ -24,9 +24,7 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
-        {title}
-      </h3>
+      <h3 className="mb-4 text-[15px] font-bold text-white">{title}</h3>
       <ul className="space-y-2.5">
         {links.map((link) => (
           <li key={`${link.title}-${link.url}`}>
@@ -148,10 +146,10 @@ const columns: { title: string; links: FooterLink[] }[] = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-teal-mid bg-teal-deep text-white">
-      <div className="mx-auto w-full max-w-7xl px-6 py-16 lg:py-20">
-        <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
-          <div className="shrink-0 lg:w-[240px]">
+    <footer className="bg-footer text-hero-text">
+      <div className="mx-auto w-full max-w-[1110px] px-6 pb-[26px] pt-[58px]">
+        <div className="flex flex-col gap-12 lg:flex-row lg:gap-[52px]">
+          <div className="shrink-0 lg:w-[376px]">
             <a
               href="https://www.jumpserver.com/"
               target="_blank"
@@ -166,14 +164,14 @@ export default function Footer() {
                 className="h-7 w-[139px]"
               />
             </a>
-            <p className="mt-3 text-sm text-white/60">
+            <p className="mt-4 text-sm leading-[1.6] text-hero-text">
               Open-source privileged access management platform
             </p>
-            <p className="mt-2 text-xs text-white/70">
+            <p className="mt-2 text-[13px] leading-[1.6] text-hero-text/60">
               500,000+ deployments · 30k+ GitHub Stars
             </p>
 
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex items-center gap-2.5">
               {socialLinks.map(({ url, label, icon: Icon }) => (
                 <a
                   key={url}
@@ -181,7 +179,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-white/10 text-white/55 transition-colors duration-200 hover:border-primary/50 hover:bg-primary/25 hover:text-white"
+                  className="flex h-[38px] w-[38px] items-center justify-center rounded-[8px] border border-white/[0.12] bg-white/[0.08] text-hero-text transition duration-200 hover:-translate-y-0.5 hover:border-transparent hover:bg-primary hover:text-white"
                 >
                   <Icon
                     aria-hidden="true"
@@ -192,7 +190,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="grid flex-1 grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-12">
+          <div className="grid flex-1 grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-[30px]">
             {columns.map((column) => (
               <FooterColumn
                 key={column.title}
@@ -203,8 +201,8 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-teal-mid pt-6 sm:flex-row">
-          <p className="text-xs text-white/70">
+        <div className="mt-11 flex flex-col items-center justify-between gap-4 border-t border-white/[0.12] pt-[22px] sm:flex-row">
+          <p className="text-sm leading-[1.6] text-hero-text/80">
             © {new Date().getFullYear()} Lingxia (Hong Kong) Software Co., Ltd.
             (LXware)
           </p>

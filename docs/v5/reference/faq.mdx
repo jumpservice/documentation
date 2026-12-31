@@ -283,14 +283,22 @@ the audit are to be confirmed.
 
 ### Can I open a site that uses a self-signed certificate?
 
-**Problem**: The page does not open, or the client reports a certificate error.
+**Problem**: A web asset uses a self-signed certificate or a certificate from a
+private certificate authority (CA), and the page does not open or the browser
+reports a certificate error.
 
-**Solution**: Yes. Web assets trust self-signed certificates by default, so a
-site whose certificate is not issued by a public CA opens normally. Because the
-certificate is not validated against a trusted CA, review the site before you add
-it as a web asset, and add only sites that you control or trust. A self-signed
-certificate does not prove the identity of the server. See
-[Web assets](/features/console/assets/web-assets).
+**Solution**: Yes, when the HTTPS host is explicitly configured. The browser
+trusts a self-signed or private CA certificate only for host names in the asset
+**URL**, **Allowed sites**, or a login script `origin`, and only for the
+untrusted certificate authority error (`ERR_CERT_AUTHORITY_INVALID`). Other
+certificate errors, such as an expired certificate or a host name mismatch, still
+block the page; replace or renew the certificate, or correct the host name. For
+a self-signed or private CA host that is not configured, add its origin to
+**Allowed sites** or install the CA in the trust store. Trust is limited to the
+web asset session and does not modify the system certificate store. A
+self-signed or private CA certificate does not prove the identity of the server,
+so configure only hosts that you control or trust. See
+[Self-signed certificates](/features/console/assets/web-assets#self-signed-certificates).
 
 ### Which autofill method should I choose?
 

@@ -14,9 +14,9 @@ the browser Web Terminal.
 <Alert type="xpack">
   **Script autofill**, the **Successful login selector** and the **Interactive
   selector**, and **web asset session recording** require JumpServer Enterprise
-  Edition. The **Website** asset type, **Disabled** and **Basic** autofill, and
-  built-in browser access from JumpServer Client are included in Community
-  Edition.
+  Edition. The **Website** asset type, **Disabled** and **Basic** autofill,
+  **Allowed sites** in both editions, and built-in browser access from
+  JumpServer Client are included in Community Edition.
 </Alert>
 
 ## Overview
@@ -87,8 +87,9 @@ in [RemoteApp](/features/system-settings/infrastructure/remote-app).
   Optional: in the **Allowed sites** field, type the full HTTP/HTTPS origins
   that users may open, for example `https://intranet.example.com:8443`. Enter
   the scheme, host, and port without a path or a wildcard, and press Enter after
-  each. Leave the field empty to allow every site; when the field is set,
-  navigation is limited to the asset address and the listed sites.
+  each. The list allows up to 100 origins. Leave the field empty to allow
+  cross-origin navigation on web ports only; when the field is set, navigation
+  is limited to the asset origin and the listed sites.
 </div>
 
 <div>Choose a method in the **Autofill** field. See [Autofill](#autofill).</div>
@@ -108,25 +109,47 @@ in [RemoteApp](/features/system-settings/infrastructure/remote-app).
 
 ## Field reference
 
-| Group    | Field         | Description                                                                                                                                                                                                    |
-| -------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Basic    | Name          | Required. Display name of the asset; must be unique.                                                                                                                                                           |
-| Basic    | URL           | Required. Full website address, with the scheme and any non-default port, for example `https://intranet.example.com:8443`.                                                                                     |
-| Basic    | Platform      | **Website**. Defines the available `http` and `https` protocols.                                                                                                                                               |
-| Basic    | Node          | Required. Node the asset belongs to.                                                                                                                                                                           |
-| Basic    | Allowed sites | Optional. Leave empty to allow all sites. When it is set, navigation is limited to the asset address and the listed sites. Enter full HTTP/HTTPS origins (scheme, host, and port), without paths or wildcards. |
-| Selector | Autofill      | Autofill method for the site: **Disabled**, **Basic**, or **Script**.                                                                                                                                          |
-| Protocol | Protocol      | Default `http` or `https` with port 80. Add or remove ports to match the site; the available protocols are defined by the platform.                                                                            |
-| Account  | Account       | Account used for sign-in. Autofill uses this account, and the user does not type the credentials.                                                                                                              |
-| Other    | Zone          | Select a zone when the site must be reached through a gateway.                                                                                                                                                 |
-| Other    | Tags          | Optional. Useful for filtering the asset list.                                                                                                                                                                 |
-| Other    | Active        | When selected, the asset can be used.                                                                                                                                                                          |
-| Other    | Comment       | Optional. Shown in the user's asset tree; do not store secrets here.                                                                                                                                           |
+| Group    | Field         | Description                                                                                                                                                                                                                                                                                                               |
+| -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Basic    | Name          | Required. Display name of the asset; must be unique.                                                                                                                                                                                                                                                                      |
+| Basic    | URL           | Required. Full website address, with the scheme and any non-default port, for example `https://intranet.example.com:8443`.                                                                                                                                                                                                |
+| Basic    | Platform      | **Website**. Defines the available `http` and `https` protocols.                                                                                                                                                                                                                                                          |
+| Basic    | Node          | Required. Node the asset belongs to.                                                                                                                                                                                                                                                                                      |
+| Basic    | Allowed sites | Optional. Enter full HTTP/HTTPS origins (scheme, host, and port) without paths, credentials, or wildcards; up to 100 entries, 512 characters each. Leave empty to allow cross-origin sites on web ports only; when set, navigation is limited to the asset origin and the listed sites with exact scheme, host, and port. |
+| Selector | Autofill      | Autofill method for the site: **Disabled**, **Basic**, or **Script**.                                                                                                                                                                                                                                                     |
+| Protocol | Protocol      | Default `http` or `https` with port 80. Add or remove ports to match the site; the available protocols are defined by the platform.                                                                                                                                                                                       |
+| Account  | Account       | Account used for sign-in. Autofill uses this account, and the user does not type the credentials.                                                                                                                                                                                                                         |
+| Other    | Zone          | Select a zone when the site must be reached through a gateway.                                                                                                                                                                                                                                                            |
+| Other    | Tags          | Optional. Useful for filtering the asset list.                                                                                                                                                                                                                                                                            |
+| Other    | Active        | When selected, the asset can be used.                                                                                                                                                                                                                                                                                     |
+| Other    | Comment       | Optional. Shown in the user's asset tree; do not store secrets here.                                                                                                                                                                                                                                                      |
 
 <Alert type="note">
   Available protocols are defined by the platform. To change protocol
   capabilities, update the platform instead of the asset.
 </Alert>
+
+### Web proxy target policy
+
+<VersionBadge version="5.3.0" kind="changed" />
+
+The built-in browser sends page traffic through the JumpServer Web proxy. The
+proxy applies two layers of protection:
+
+- **Always blocked:** loopback, unspecified, link-local, multicast, broadcast,
+  and cloud metadata addresses, NAT64-wrapped equivalents, and JumpServer Core
+  or component addresses and service names. These targets are refused even if
+  the asset's **Allowed sites** lists them.
+- **Port and origin policy:** when **Allowed sites** is empty, cross-origin
+  traffic is allowed only on web ports `80` and `443`, the asset origin's port,
+  and configured login-script origin ports. To reach another origin or a custom
+  port, list its full HTTP or HTTPS origin in **Allowed sites**.
+
+For example, an asset at `https://intranet.example.com:8443` can open other
+paths on that origin without an allowlist entry. If it must open
+`https://reports.example.com:9443`, add that exact origin to **Allowed sites**.
+Wildcards, paths, and credentials are rejected. Both Community Edition and
+Enterprise Edition support **Allowed sites**.
 
 ## Connect to a web asset
 
@@ -301,16 +324,36 @@ as the last step.
 
 ## Self-signed certificates
 
-Web assets trust self-signed certificates by default, so a site whose certificate
-is not issued by a public CA still opens in JumpServer. The client accepts the
-certificate that the site presents.
+For HTTPS web assets, the built-in browser and WebLite support self-signed
+certificates and certificates issued by a private certificate authority (CA)
+without installing the CA in the system trust store. The browser applies this
+trust only to the session for that web asset and only to the HTTPS host names
+that you explicitly configure:
+
+- The host name in the asset **URL**
+- The host names of origins in **Allowed sites**
+- The host names in the `origin` field of login script steps
+
+For those hosts, the browser session bypasses only the untrusted certificate
+authority error (`ERR_CERT_AUTHORITY_INVALID`). Other certificate errors, such as
+an expired certificate, a host name mismatch, or a revoked certificate, still
+fail normal browser validation. Trust matches only the host name and ignores the
+port. Leaving **Allowed sites** empty does not add certificate trust for other
+hosts, and trust does not extend to unconfigured hosts, including hosts reached
+through redirects. It does not modify the system certificate store.
 
 <Alert type="warning">
-  Because self-signed certificates are trusted by default, review a site before
-  you add it as a web asset, and add only sites that you control or trust. A
-  self-signed certificate does not prove the identity of the server, so an
-  untrusted or spoofed site can also present one.
+  Review **Allowed sites** and login script origins periodically. A self-signed
+  or private CA certificate does not prove the identity of the server. A spoofed
+  server on a configured host can also present a certificate of this kind, so
+  add only hosts that you control or trust.
 </Alert>
+
+When a self-signed or private CA SSO relay or resource host is not in the asset
+configuration, add its origin to **Allowed sites** or install the CA in the trust
+store used by the client or WebLite host. Adding an origin to **Allowed sites**
+also permits navigation to that origin. For other certificate errors, replace or
+renew the certificate, or correct the host name it covers.
 
 ## Recording and audit
 
@@ -335,9 +378,10 @@ deployment must have recording storage configured. See
 
 ## Version history
 
-| Version | Change                                                              |
-| ------- | ------------------------------------------------------------------- |
-| v5.0.0  | Added built-in browser access to web assets from JumpServer Client. |
+| Version | Change                                                                                                                                                                                                                                                               |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v5.3.0  | Enforced the Web proxy target policy (blocked internal and metadata addresses, restricted cross-origin ports unless listed in **Allowed sites**), enabled **Allowed sites** in Community Edition, and kept audited site popups and favicons in the built-in browser. |
+| v5.0.0  | Added built-in browser access to web assets from JumpServer Client.                                                                                                                                                                                                  |
 
 <Alert type="note">
   The v5.0.0 attribution follows the unified connection entry release note.
@@ -349,6 +393,6 @@ deployment must have recording storage configured. See
 - [Asset Connection](/features/client/asset-connection)
 - [RemoteApp](/features/system-settings/infrastructure/remote-app)
 - [Web Terminal asset connection](/features/workbench/web-terminal/asset-connection)
-- [Asset Sessions](/features/audits/sessions/asset-sessions)
+- [Session Records](/features/audits/sessions/asset-sessions)
 - [Network Ports](/operations/network-ports)
 - [Assets](/features/console/assets/)

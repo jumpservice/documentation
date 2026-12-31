@@ -8,5 +8,10 @@
     "type": "file",
     "name": "ai-assistant",
     "label": "AI Assistant"
+  },
+  {
+    "type": "file",
+    "name": "mcp",
+    "label": "Agent / MCP"
   }
 ]
