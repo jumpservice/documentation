@@ -28,19 +28,6 @@ export default defineConfig({
   logoText: "",
   logoHref: "https://www.jumpserver.com/",
   siteOrigin: SITE_ORIGIN,
-  head: [
-    [
-      "link",
-      {
-        rel: "preload",
-        href: "/docs/fonts/inter/inter-latin-var.woff2",
-        as: "font",
-        type: "font/woff2",
-        crossorigin: "anonymous",
-      },
-    ],
-    ["link", { rel: "stylesheet", href: "/docs/fonts/inter.css" }],
-  ],
   llms: true,
   multiVersion: {
     default: "v5",
@@ -86,10 +73,28 @@ export default defineConfig({
       mermaidConfig: {
         layout: "dagre",
         look: "classic",
+        theme: "base",
         htmlLabels: false,
-        fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+        fontFamily:
+          '"Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif',
         themeVariables: {
           fontSize: "15px",
+          fontFamily:
+            '"Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif',
+          primaryColor: "#e8f7f1",
+          primaryTextColor: "#172033",
+          primaryBorderColor: "#2b937c",
+          mainBkg: "#e8f7f1",
+          nodeBorder: "#2b937c",
+          lineColor: "#526783",
+          secondaryColor: "#f7faf9",
+          tertiaryColor: "#ffffff",
+          background: "#ffffff",
+          clusterBkg: "#f7faf9",
+          clusterBorder: "#dfe9e5",
+          titleColor: "#172033",
+          edgeLabelBackground: "#ffffff",
+          textColor: "#34445c",
         },
         flowchart: {
           htmlLabels: false,
